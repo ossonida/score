@@ -16,7 +16,7 @@ test('score game: personal best, blowout, win chart and players, no smallest-mar
   scored('t1','2026-10-10',10,{나:60,김민수:40}),scored('t2','2026-10-10',11,{나:30,김민수:31})];
  const story=gameStory(raw,'2026-10-10',K('카탄'),profile,{locale:'ko-KR'});
  assert.equal(story.todayLine,'오늘 2판 · 통산 5판');
- assert.deepEqual(titles(story),['개인 최고점 갱신','가장 큰 점수 차','평균 우승 점수 대비','최근 성적','참여자','많이 한 게임']);
+ assert.deepEqual(titles(story),['개인 최고점 갱신','가장 큰 점수 차','평균 우승 점수 대비','최근 성적','참여자']);
  assert.deepEqual(story.stories[0],{title:'개인 최고점 갱신',headline:'나* 60점',detail:'이전 42'});
  assert.deepEqual(story.stories.find(item=>item.kind==='players'),{kind:'players',lang:'ko',title:'참여자',headline:'나*, 김**',detail:''});
  assert.deepEqual(story.chart.rows.map(row=>[row.label,row.value]),[['나*',1],['김**',1]]);
@@ -25,7 +25,7 @@ test('score game: personal best, blowout, win chart and players, no smallest-mar
  assert.deepEqual(single.stories[0],{title:'오늘의 우승자',headline:'김** 52점',detail:''});
  assert.deepEqual(titles(gameStory([scored('s1','2026-10-10',10,{나:40,김민수:52})],'2026-10-10',K('카탄'),profile,{locale:'ko-KR',mask:false,full:true})),['오늘의 우승자','가장 큰 점수 차'],'the ranking table already lists the players');
  const quiet=gameStory(raw,'2026-10-10',K('카탄'),profile,{locale:'ko-KR',winners:false});
- assert.equal(quiet.chart,null);assert.deepEqual(quiet.stories.map(item=>[item.title,item.headline]),[['참여자','나*, 김**'],['많이 한 게임','내 게임 중 1위']]);
+ assert.equal(quiet.chart,null);assert.deepEqual(quiet.stories.map(item=>[item.title,item.headline]),[['참여자','나*, 김**']]);
 });
 
 test('first play and streak and new all-time leader for win/lose games',()=>{
