@@ -53,7 +53,7 @@ export function gameStory(raw,date,key,profile,{locale,mask=true,winners=true,fu
    const last=plays.at(-1),cleared=plays.filter(play=>play.cooperativeResult==='success'&&/^[0-9]+([.][0-9]+)?$/.test(String(play.difficulty).trim())).map(play=>Number(play.difficulty)),best=cleared.length?Math.max(...cleared):null;
    stories.push(plays.length===1?{title:words.coopToday,headline:words.difficultyResult(String(last.difficulty),last.cooperativeResult),detail:''}:{title:words.coopToday,headline:words.coopRate(wins,decided),detail:best!==null&&rows.size>1?words.bestDifficulty(best):''});}
   else if(type==='score'){const scores=plays.map(play=>play.sharedScore).filter(Number.isFinite),prior=before.map(play=>play.sharedScore).filter(Number.isFinite);if(scores.length){const top=Math.max(...scores);stories.push({title:words.sharedBest,headline:words.points(top),detail:prior.length&&top>Math.max(...prior)?words.newBest:''});}if(decided)stories.push({title:words.coopToday,headline:words.coopRate(wins,decided),detail:''});}
-  // 시나리오형(레거시 등): 오늘 한 시나리오 + 시나리오 진행(시나리오별로 판마다 실패 ✕·성공 ✓, 다음 시나리오).
+  // 시나리오형(레거시 등): 오늘 한 시나리오 + 시나리오 진행(오늘 한 판만 시나리오별로 실패 ✕·성공 ✓, 다음 시나리오).
   // 깼는지는 등록 순서와 무관하게 그 시나리오에 성공이 한 번이라도 있는지로 본다.
   else if(type==='campaign'){const camp=plays.filter(play=>coopKind(play)==='campaign'),last=camp.at(-1),groups=new Map(),played=[...new Set(camp.map(play=>play.scenario))];
    const won=n=>camp.find(play=>play.scenario===n&&play.cooperativeResult==='success'),tried=n=>camp.some(play=>play.scenario===n&&play.cooperativeResult==='failure');
@@ -62,10 +62,11 @@ export function gameStory(raw,date,key,profile,{locale,mask=true,winners=true,fu
    const label=levels.size>1?played.map(n=>levelOf(n)===undefined?String(n):`${n}(${words.level(levelOf(n))})`):played.map(String),headline=words.scenarioList(label)+(levels.size===1?` · ${words.level([...levels][0])}`:'');
    let detail='';if(played.length>1)detail=words.scenarioResults(played.filter(n=>won(n)||tried(n)).map(n=>[n,!!won(n)]));else if(won(last.scenario)){const attempt=scenarioAttempt(raw,won(last.scenario));detail=attempt>1?words.clearTry(attempt):words.cleared;}else if(tried(last.scenario))detail=words.notCleared;
    stories.push({title:words.scenarioToday,headline,detail});
-   for(const play of all){if(coopKind(play)!=='campaign'||!['success','failure'].includes(play.cooperativeResult))continue;const group=groups.get(play.scenario)||{label:String(play.scenario),marks:[]};group.marks.push(play.cooperativeResult==='success');groups.set(play.scenario,group);}
+   // 칸은 오늘 한 판만 보인다(지난 날 기록은 빼고). 깬 시나리오 수·다음 번호는 통산으로 본다.
+   const todayGroups=new Map();for(const play of all){if(coopKind(play)!=='campaign'||!['success','failure'].includes(play.cooperativeResult))continue;for(const [map,keep] of [[groups,true],[todayGroups,plays.includes(play)]]){if(!keep)continue;const group=map.get(play.scenario)||{label:String(play.scenario),marks:[]};group.marks.push(play.cooperativeResult==='success');map.set(play.scenario,group);}}
    // 다음 시나리오는 번호가 빈칸 없이 이어 온 캠페인에서만 번호+1로 안내한다(중간 시나리오부터 기록해도 된다. 분기형 캠페인은 깬 시나리오 수).
    const clearedAll=[...groups.values()].filter(group=>group.marks.includes(true)).length,numbers=[...groups.keys()].sort((a,b)=>a-b),straight=numbers.every((n,index)=>n===numbers[0]+index),cleared=all.some(play=>play.scenario===last.scenario&&coopKind(play)==='campaign'&&play.cooperativeResult==='success');
-   if(groups.size)stories.push({title:words.campaign,headline:words.campaignHead(clearedAll),marks:[...groups.values()],detail:cleared?(straight&&last.scenario===numbers.at(-1)?words.nextScenario(last.scenario+1):words.campaignHead(clearedAll)):all.some(play=>play.scenario===last.scenario&&coopKind(play)==='campaign'&&play.cooperativeResult==='failure')?words.retryScenario(last.scenario):''});}
+   if(todayGroups.size)stories.push({title:words.campaign,headline:words.campaignHead(clearedAll),marks:[...todayGroups.values()],detail:cleared?(straight&&last.scenario===numbers.at(-1)?words.nextScenario(last.scenario+1):words.campaignHead(clearedAll)):all.some(play=>play.scenario===last.scenario&&coopKind(play)==='campaign'&&play.cooperativeResult==='failure')?words.retryScenario(last.scenario):''});}
   // 스토리형: 결말 이름은 스포일러라 공유 이미지에 쓰지 않는다(첫 장과 같은 '성공·실패 결말'). 여러 판이면 성공 수, 지금까지 본 결말은 개수만.
   else if(type==='story'){const seen=new Set(all.filter(play=>coopKind(play)==='story').map(play=>play.ending.trim())).size;
    stories.push({title:words.endingToday,headline:plays.length===1?coopOutcome(plays[0],raw,lang):words.coopRate(wins,decided),detail:''});
@@ -152,7 +153,6 @@ function personalStories(all,plays,words,who,named,profile,{mask,winners}){
 function progressStories(all,name,words,profile,winners){
  const out=[];
  if(winners){const results=all.map(play=>{const me=selfIn(play,profile),wins=winnerIds(play);return me&&wins.length?wins.includes(me.id):null;}).filter(value=>value!==null).slice(-5);if(results.length>=5){const won=results.filter(Boolean).length;out.push({title:words.form,headline:words.formHead(won,results.length),detail:results.map(win=>win?'●':'○').join('')});}}
- const next=MILESTONES.game.find(count=>count>all.length);if(next&&next-all.length<=3)out.push({title:words.goal,headline:words.goalHead(name,next,next-all.length),detail:''});
  return out;
 }
 // 하루 이야기(가벼운 날 첫 게임 장): N주 연속 게임 나이트 또는 이번 주 N번째, 통산 N판까지 M판.

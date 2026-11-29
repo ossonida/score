@@ -57,16 +57,16 @@ test('co-op missions chart each attempt, hold\'em totals show only the leaders',
  assert.deepEqual(holdem.chart.rows.map(row=>[row.label,row.text]),[['나*','+25']]);assert.equal(holdem.stories.find(item=>item.title==='한 판 최대 획득').headline,'나* +30');
 });
 
-test('campaign co-op: today names the scenario, progress shows every play per scenario and the next one',()=>{
+test('campaign co-op: today names the scenario, progress shows only same-day plays per scenario and the next one',()=>{
  const play=(id,date,hour,scenario,result)=>({id,date,createdAt:at(date,hour),game:{name:'팬데믹 레거시',bggId:''},rule:'cooperative',scenario,cooperativeResult:result,players:[{id:'a',name:'나',score:null},{id:'b',name:'김민수',score:null}]});
  const raw=[play('p0','2026-10-01',10,1,'failure'),play('p1','2026-10-10',10,1,'failure'),play('p2','2026-10-10',11,1,'success')];
  const story=gameStory(raw,'2026-10-10',K('팬데믹 레거시'),profile,{locale:'ko-KR',winners:false});
  const today=story.stories.find(item=>item.title==='오늘의 시나리오'),camp=story.stories.find(item=>item.title==='시나리오 진행');
  assert.equal(today.headline,'시나리오 1');assert.equal(today.detail,'3번째 시도에 클리어');
- assert.deepEqual(camp.marks.map(group=>[group.label,group.marks.map(Number).join('')]),[['1','001']]);
+ assert.deepEqual(camp.marks.map(group=>[group.label,group.marks.map(Number).join('')]),[['1','01']]);
  assert.equal(camp.headline,'시나리오 1개 클리어');assert.equal(camp.detail,'다음 시나리오 2');
  const failed=gameStory([...raw,play('p3','2026-10-12',10,2,'failure')],'2026-10-12',K('팬데믹 레거시'),profile,{locale:'ko-KR',winners:false});
- assert.equal(failed.stories.find(item=>item.title==='시나리오 진행').detail,'시나리오 2 재도전');assert.equal(failed.stories.find(item=>item.title==='오늘의 시나리오').detail,'실패');assert.deepEqual(failed.stories.find(item=>item.title==='시나리오 진행').marks.map(group=>[group.label,group.marks.map(Number).join('')]),[['1','001'],['2','0']]);
+ assert.equal(failed.stories.find(item=>item.title==='시나리오 진행').detail,'시나리오 2 재도전');assert.equal(failed.stories.find(item=>item.title==='오늘의 시나리오').detail,'실패');assert.deepEqual(failed.stories.find(item=>item.title==='시나리오 진행').marks.map(group=>[group.label,group.marks.map(Number).join('')]),[['2','0']]);
  // 성공을 먼저, 실패를 나중에 등록해도 깬 시나리오는 다음 시나리오로 안내하고 실패 칸도 보인다.
  const flipped=gameStory([play('q1','2026-10-10',10,1,'success'),play('q2','2026-10-10',11,1,'failure')],'2026-10-10',K('팬데믹 레거시'),profile,{locale:'ko-KR',winners:false}),progress=flipped.stories.find(item=>item.title==='시나리오 진행');
  assert.deepEqual(progress.marks.map(group=>[group.label,group.marks.map(Number).join('')]),[['1','10']]);assert.equal(progress.detail,'다음 시나리오 2');assert.equal(flipped.stories.find(item=>item.title==='오늘의 시나리오').detail,'클리어');
@@ -172,6 +172,7 @@ test('light-day stories: revenge, head to head, recent form, next goal, weekly s
  const story=gameStory(raw,'2026-10-08',K('패치워크'),null,{locale:'ko-KR',mask:false});
  assert.deepEqual(story.stories.map(item=>[item.title,item.headline,item.detail]).slice(0,3),[['지난 맞대결','이번엔 승리','vs Maple'],['통산 전적','Sky 3 : 3 Maple',''],['오늘의 우승자','Sky','']]);
  assert.deepEqual(story.stories.filter(item=>['최근 성적','다음 기록까지'].includes(item.title)).map(item=>item.headline),['최근 5판 2승']);
+ assert.ok(!gameStory([...raw,duel('9','2026-10-08',23,'Sky')],'2026-10-08',K('패치워크'),null,{locale:'ko-KR'}).stories.some(item=>item.title==='다음 기록까지'),'no per-game next-goal line');
  assert.ok(!gameStory(raw,'2026-10-08',K('패치워크'),null,{locale:'ko-KR'}).stories.some(item=>item.title==='지난 맞대결'),'public leaves out revenge');
  assert.deepEqual(dayStories(raw,'2026-10-08',{locale:'ko-KR'}).map(item=>item.headline),['2주 연속 플레이','통산 10판까지 4판 남음']);
 });
