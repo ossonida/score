@@ -100,7 +100,7 @@ export function recapData(records,model,profile,{locale,scope='public',category=
 
 // 여러 장 구성: 데이터가 없는 장은 뺀다. 표지 격자는 게임 9개 이상(한 장 12칸, 18개 이상이면 두 장).
 export function recapPlan(data){
- const plan=['cover'];if(data.games.length>=9)plan.push('wall');if(data.games.length>=18)plan.push('wall2');
+ const plan=['cover'];if(data.games.length>=9)plan.push('wall');
  if(data.games.length>=2)plan.push(data.uniform?'played':'top');if(data.tierCount>=3)plan.push('tiers');if(data.categories.length>=2||data.uniform&&data.categories.length)plan.push('types');if(data.personRows.length+(data.rival?1:0)>=2)plan.push('people');
  if(data.model.preset!=='all'&&data.calendarDays<=366)plan.push('calendar');if(highlightItems(data).length>=2)plan.push('highlights');
  return plan;
@@ -132,7 +132,7 @@ export {uniformSize};
 function metrics(ctx,data,y,h){const words=data.words,gap=24,w=(CW-gap*2)/3,locale=data.lang==='ko'?'ko-KR':'en-US',items=[[data.plays.length,words.plays],[data.dayCount,words.days],[data.games.length,words.games]].map(([value,label])=>[value.toLocaleString(locale),label]),size=uniformSize(ctx,items.map(([value])=>value),w-40,60,30);items.forEach(([value,label],index)=>metric(ctx,{x:X+index*(w+gap),y,w,h},value,label,{center:true,size}));}
 const rangeText=data=>`${data.range.start.replace(/-/g,'.')} ~ ${data.range.end.replace(/-/g,'.')}`;
 function canvas(){const node=document.createElement('canvas');node.width=W;node.height=H;return [node,node.getContext('2d')];}
-const toBlob=(node,words)=>new Promise((resolve,reject)=>node.toBlob(blob=>blob?resolve(blob):reject(Error(words.createFailed)),'image/png'));
+const toBlob=(node,words)=>new Promise((resolve,reject)=>node.toBlob(blob=>blob?resolve(blob):reject(Error(words.createFailed)),'image/jpeg',.9));
 async function loadCovers(games){const images=new Map();await Promise.all(games.map(async game=>images.set(game.key,await loadImage(game.imageUrl))));return images;}
 
 function coverSlide(ctx,data,images,total){
@@ -143,9 +143,9 @@ function coverSlide(ctx,data,images,total){
  else{const big=Math.round((CW-gap)*.57),small=CW-gap-big,half=(h-gap)/2;tile(ctx,images,shown[0],X,top,big,h,hero,34);tile(ctx,images,shown[1],X+big+gap,top,small,half,shown[1].name,26);tile(ctx,images,shown[2],X+big+gap,top+half+gap,small,half,shown[2].name,26);}
  if(total>1)line(ctx,words.swipe,X,1300,CW,{size:24,weight:600,color:'rgba(255,255,255,.55)'});
 }
-// 표지 격자: 정사각형 칸(가로를 꽉 채움) + 아래 글자 띠(표지와 겹치지 않음). 둘째 장이 있으면 첫 장은 3×3 9칸, 마지막 장은 남은 게임이 모두 들어가게 칸을 늘린다(4×4, 5×5…). '+N'으로 숨기지 않는다.
-function wallSlide(ctx,data,images,page,total,second){
- const start=second?9:0,last=second||data.games.length<18,items=data.games.slice(start,last?undefined:start+9),cols=Math.max(3,Math.ceil(Math.sqrt(items.length))),gap=cols>5?4:6,size=(W-gap*(cols-1))/cols,badge=Math.max(14,Math.round(26*3/cols));
+// 표지 격자: 한 장에 모든 게임을 정사각형 칸으로(가로를 꽉 채움, 게임 수에 맞춰 3×3, 4×4, 5×5…) + 아래 글자 띠(표지와 겹치지 않음). '+N'으로 숨기거나 장을 나누지 않는다.
+function wallSlide(ctx,data,images){
+ const items=data.games,cols=Math.max(3,Math.ceil(Math.sqrt(items.length))),gap=cols>5?4:6,size=(W-gap*(cols-1))/cols,badge=Math.max(14,Math.round(26*3/cols));
  ctx.fillStyle='#060d1a';ctx.fillRect(0,0,W,H);
  for(let index=0;index<cols*cols;index++){const x=(index%cols)*(size+gap),y=Math.floor(index/cols)*(size+gap),game=items[index];
   if(game){cover(ctx,images.get(game.key),game.name,x,y,size,size,0);badges(ctx,game,x,y,size,badge);}
@@ -242,7 +242,7 @@ function typesSlide(ctx,data){
 export async function createRecapSet(data){
  if(!data.plays.length)throw Error(data.words.empty);const plan=recapPlan(data),images=await loadCovers([...new Set([...data.games,...(plan.includes('tiers')?data.tierRows.flatMap(row=>row.games).slice(0,60):[])])]),blobs=[];
  for(const [index,kind]of plan.entries()){const [node,ctx]=canvas(),page=index+1,total=plan.length;
-  if(kind==='wall'||kind==='wall2')wallSlide(ctx,data,images,page,total,kind==='wall2');
+  if(kind==='wall')wallSlide(ctx,data,images);
   else{frame(ctx,page,total);({cover:coverSlide,top:topSlide,played:playedSlide,tiers:tiersSlide,types:typesSlide,people:peopleSlide,calendar:calendarSlide,highlights:highlightsSlide})[kind](ctx,data,images,total);}
   blobs.push(await toBlob(node,data.words));}
  return blobs;
@@ -270,7 +270,7 @@ export async function createRecapSingle(data){
 
 // 공유 창(기간 결산·최근 기록 공용): 형식(여러 장·한 장)·공유 범위(공개·친구)·우승자 표시(최근 기록만)를 한 상태에서 그리고, 바뀌면 make(state)로 다시 만든다.
 let session=null;
-const fileName=(state,index,count)=>`${state.fileBase}${count>1?`-${index+1}`:''}.png`;
+const fileName=(state,index,count,type)=>`${state.fileBase}${count>1?`-${index+1}`:''}.${type==='image/png'?'png':'jpg'}`;
 function release(state){for(const url of state.urls||[])URL.revokeObjectURL(url);state.urls=[];state.files=[];}
 function paint(dialog,state){
  const words=COPY[state.lang],ready=state.phase==='ready',busy=state.phase==='creating',files=state.files,canShare=ready&&typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({files}));
@@ -289,7 +289,7 @@ async function build(dialog,state){
  const token=++state.token;release(state);state.notice='';state.lockFrom=0;state.phase='creating';paint(dialog,state);
  try{const {blobs,title}=await state.make(state);
   if(token!==state.token||session!==state||!dialog.open)return;// 비Pro의 '여러 장'은 모두 보여 주되 저장·공유는 첫 장만(2장부터 흐림).
-  state.lockFrom=state.format==='set'&&!isPro()&&blobs.length>1?1:0;state.files=(state.lockFrom?blobs.slice(0,1):blobs).map((blob,index)=>new File([blob],fileName(state,index,state.lockFrom?1:blobs.length),{type:'image/png'}));state.urls=blobs.map(blob=>URL.createObjectURL(blob));state.title=title;state.phase='ready';}
+  state.lockFrom=state.format==='set'&&!isPro()&&blobs.length>1?1:0;state.files=(state.lockFrom?blobs.slice(0,1):blobs).map((blob,index)=>new File([blob],fileName(state,index,state.lockFrom?1:blobs.length,blob.type),{type:blob.type||'image/jpeg'}));state.urls=blobs.map(blob=>URL.createObjectURL(blob));state.title=title;state.phase='ready';}
  catch(error){if(token!==state.token)return;state.phase='error';state.error=error?.message||COPY[state.lang].createFailed;}
  paint(dialog,state);
 }

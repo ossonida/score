@@ -22,14 +22,14 @@ test('public recap hides other names and the rival, friends recap shows them',()
  assert.ok(data.personRows.some(row=>row.name==='김**'));
 });
 
-test('carousel plan adds the cover wall for 9+ games and a second page for 18+',()=>{
+test('carousel plan adds one cover wall page for 9+ games',()=>{
  const many=n=>Array.from({length:n},(_,i)=>play('g'+i,'2026-10-'+String(1+i%28).padStart(2,'0'),'게임'+i));
  // 게임마다 한 판씩이면 '많이 한 게임' 대신 플레이한 게임 + 게임 종류.
  assert.deepEqual(recapPlan(recapData(many(3),month,profile,{locale:'ko'})),['cover','played','types','people','calendar','highlights']);
  assert.deepEqual(recapPlan(recapData([...many(3),play('again','2026-10-20','게임0')],month,profile,{locale:'ko'})).slice(0,2),['cover','top']);
  assert.ok(recapPlan(recapData(many(9),month,profile,{locale:'ko'})).includes('wall'));
- assert.ok(!recapPlan(recapData(many(17),month,profile,{locale:'ko'})).includes('wall2'));
- assert.ok(recapPlan(recapData(many(18),month,profile,{locale:'ko'})).includes('wall2'));
+  // 게임이 많아도 표지 격자는 한 장(모든 게임을 칸을 늘려 담음).
+ assert.equal(recapPlan(recapData(many(40),month,profile,{locale:'ko'})).filter(kind=>kind.startsWith('wall')).length,1);
  assert.ok(!recapPlan(recapData(many(3),{...month,preset:'all'},profile,{locale:'ko'})).includes('calendar'));
 });
 
