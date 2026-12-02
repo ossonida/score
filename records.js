@@ -6,14 +6,14 @@ import {enhanceGamePicker} from './game-picker.js?v=309';
 import {editRecordedPlayer,removeRecordedPlayer,setRecordExpansions} from './record-edit.js?v=309';
 import {createExpansionPicker,expansionChoices,expansionLabel,lastExpansions} from './expansion-picker.js?v=309';
 import {enrichGames} from './bgg-details-client.js?v=312';
-import {renderOverview,renderStatsSample,renderGameLeaderboard,renderGameOpponents,renderPeriodOpponents,renderPersonView,renderGameExpansions,withParticle} from './overview-dashboard.js?v=388';
+import {renderOverview,renderStatsSample,renderGameLeaderboard,renderGameOpponents,renderPeriodOpponents,renderPersonView,renderGameExpansions,withParticle} from './overview-dashboard.js?v=389';
 import {personStats} from './social-insights.js?v=326';
 import {countSessions,isPartyPlay} from './stats-extras.js?v=326';
 import {setProAccount,applyCloudPro,isPro,markProLock} from './pro-access.js?v=339';
-import {openPeopleFilter,peopleLabel} from './people-filter.js?v=1';
+import {openPeopleFilter,peopleLabel} from './people-filter.js?v=389';
 import {openProSheet} from './pro-sheet.js?v=1';
 import {renderStoryStats} from './story-stats.js?v=309';
-import {recapData,createRecapSet} from './recap-share.js?v=388';
+import {recapData,createRecapSet} from './recap-share.js?v=389';
 import {readPlacePrefs,placeSuggestions} from './places.js?v=8';
 import {renderGameTitle} from './personal-dashboard.js?v=351';
 import {collectionMenu,tierPicker} from './collection-menu.js?v=7';
@@ -25,7 +25,7 @@ import {isAutomatic,savingPlayers,withSelf,selectedSelf,rememberIdentity,savedPl
 import {readIdentity,meIn,personalRecordIds,hasPendingIdentity,syncIdentity,nameKey} from './personal-stats.js?v=310';
 import {renderStatsDashboard} from './stats-dashboard.js?v=351';
 import {customPeriod,periodForPreset,periodForStep,recordsInPeriod} from './period-stats.js?v=309';
-import {renderPeriodDashboard} from './period-dashboard.js?v=388';
+import {renderPeriodDashboard} from './period-dashboard.js?v=389';
 import {mergeImported} from './data-transfer.js?v=312';
 import {searchLocalGames,resolveGame,matchGameRecords,searchableGameGroups,starterGames} from './game-catalog.js?v=309';
 import {hasHangul,readGameAliases,rememberGameAlias,withAliasMatches} from './game-aliases.js?v=309';
@@ -476,7 +476,7 @@ function choosePeriodUnit(unit){$('periodError').textContent='';$('periodNotice'
 function stepPeriod(delta){if(periodFormOpen||!['month','year'].includes(activePeriodUnit))return;activePeriodOffset=Math.min(0,activePeriodOffset+delta);renderHistory();window.ScoreAnalytics?.feature('statistics','filter_changed');}
 for(const [unit,id]of Object.entries(periodUnitIds))$(id).onclick=()=>choosePeriodUnit(unit);
 // 기간 분석 '함께한 사람'(Pro): 고른 사람이 한 명이라도(any) / 모두(all) 있던 판만. 이름은 nameKey로 비교, 나·익명 제외.
-let periodPeople={keys:[],names:[],mode:'any'};
+let periodPeople={keys:[],names:[],mode:'all'};
 const activePeople=()=>isPro()&&periodPeople.keys.length?periodPeople:null;
 const playerKeys=play=>new Set(play.players.filter(person=>person.anonymous!==true&&String(person.name||'').trim()).map(person=>nameKey(person.name)));
 function filterPeople(plays){const people=activePeople();if(!people)return plays;return plays.filter(play=>{const keys=playerKeys(play);return people.mode==='all'?people.keys.every(k=>keys.has(k)):people.keys.some(k=>keys.has(k));});}
@@ -490,7 +490,7 @@ function gatePeriod(on){
  if(!on||!box.children[0])return;const en=window.ScoreI18n?.lang==='en',gate=document.createElement('div'),text=document.createElement('p'),button=document.createElement('button');
  gate.className='pro-gate';text.textContent=en?'See the full analysis and recap with Pro':'전체 분석과 결산은 Pro에서 볼 수 있어요';button.type='button';button.className='primary';button.textContent=en?'Learn about Pro':'Pro 알아보기';button.onclick=()=>openProSheet({reason:'period',previews:periodPreview});gate.append(text,button);box.children[0].append(gate);
 }
-function periodPeopleText(){const people=activePeople(),en=window.ScoreI18n?.lang==='en';return people?peopleLabel(people.names)+(people.mode==='all'?(en?' · all':' · 모두 함께'):''):(en?'Everyone':'전체');}
+function periodPeopleText(){const people=activePeople(),en=window.ScoreI18n?.lang==='en';return people?peopleLabel(people.names)+(people.mode==='any'?(en?' · any':' · 한 명이라도'):''):(en?'Everyone':'전체');}
 function renderPeopleButton(){const button=$('periodPeopleButton'),people=activePeople(),en=window.ScoreI18n?.lang==='en',label=periodPeopleText();button.textContent=(en?'Played with: ':'함께한 사람: ')+label;button.classList.toggle('is-filtered',Boolean(people));markProLock(button,true,'people');const wrap=button.parentElement;if(wrap&&wrap.classList?.contains('period-people'))wrap.hidden=!people;button.hidden=!people;}
 // 함께한 사람 고르기: 기간 분석 버튼과 결산 공유 창이 같이 쓴다(after: 적용 뒤 결산 다시 만들기).
 function choosePeriodPeople(after){$('periodNotice').textContent='';if(!isPro())return openProSheet({reason:'people',previews:periodPreview});
