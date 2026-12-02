@@ -143,16 +143,15 @@ function coverSlide(ctx,data,images,total){
  else{const big=Math.round((CW-gap)*.57),small=CW-gap-big,half=(h-gap)/2;tile(ctx,images,shown[0],X,top,big,h,hero,34);tile(ctx,images,shown[1],X+big+gap,top,small,half,shown[1].name,26);tile(ctx,images,shown[2],X+big+gap,top+half+gap,small,half,shown[2].name,26);}
  if(total>1)line(ctx,words.swipe,X,1300,CW,{size:24,weight:600,color:'rgba(255,255,255,.55)'});
 }
-// 표지 격자: 3×3 정사각형 9칸(가로를 꽉 채움) + 아래 글자 띠(표지와 겹치지 않음). 첫 장 0~8, 둘째 장 9~17. 장에 다 못 넣으면 마지막 칸 '+N 게임 더'.
+// 표지 격자: 정사각형 칸(가로를 꽉 채움) + 아래 글자 띠(표지와 겹치지 않음). 둘째 장이 있으면 첫 장은 3×3 9칸, 마지막 장은 남은 게임이 모두 들어가게 칸을 늘린다(4×4, 5×5…). '+N'으로 숨기지 않는다.
 function wallSlide(ctx,data,images,page,total,second){
- const words=data.words,gap=6,size=(W-gap*2)/3,start=second?9:0,rest=data.games.length-start,items=data.games.slice(start,start+(rest>9&&(second||data.games.length<18)?8:9)),more=items.length<rest;
+ const start=second?9:0,last=second||data.games.length<18,items=data.games.slice(start,last?undefined:start+9),cols=Math.max(3,Math.ceil(Math.sqrt(items.length))),gap=cols>5?4:6,size=(W-gap*(cols-1))/cols,badge=Math.max(14,Math.round(26*3/cols));
  ctx.fillStyle='#060d1a';ctx.fillRect(0,0,W,H);
- for(let index=0;index<9;index++){const x=(index%3)*(size+gap),y=Math.floor(index/3)*(size+gap),game=items[index];
-  if(game){cover(ctx,images.get(game.key),game.name,x,y,size,size,0);badges(ctx,game,x,y,size,26);}
-  else if(index===items.length&&more){fillRound(ctx,x,y,size,size,0,'#13233a');line(ctx,`+${data.games.length-start-items.length}`,x+size/2,y+size/2+10,size-40,{size:84,min:40,weight:800,align:'center'});line(ctx,words.moreGames,x+size/2,y+size/2+60,size-40,{size:28,weight:600,color:'#9fc8f7',align:'center'});}
+ for(let index=0;index<cols*cols;index++){const x=(index%cols)*(size+gap),y=Math.floor(index/cols)*(size+gap),game=items[index];
+  if(game){cover(ctx,images.get(game.key),game.name,x,y,size,size,0);badges(ctx,game,x,y,size,badge);}
   else{ctx.fillStyle='#0c1a2c';ctx.fillRect(x,y,size,size);}
  }
- const band=size*3+gap*2;line(ctx,'SCORE COUNTER',X,band+92,500,{size:28,color:'#82bfff'});line(ctx,words.wall(data.label,data.games.length,data.plays.length),X,band+170,CW,{size:56,min:28,weight:800});
+ const band=W;line(ctx,'SCORE COUNTER',X,band+92,500,{size:28,color:'#82bfff'});line(ctx,data.words.wall(data.label,data.games.length,data.plays.length),X,band+170,CW,{size:56,min:28,weight:800});
 }
 function topSlide(ctx,data,images){
  const words=data.words,rows=data.games.slice(0,5),max=rows[0].count;heading(ctx,words.topTitle);
@@ -241,7 +240,7 @@ function typesSlide(ctx,data){
   line(ctx,words.typeDetail(words.playsN(row.count),row.names),X+32,y+h-30,CW-64,{size:24,min:15,weight:600,color:'#b8cde6'});});
 }
 export async function createRecapSet(data){
- if(!data.plays.length)throw Error(data.words.empty);const plan=recapPlan(data),images=await loadCovers([...new Set([...data.games.slice(0,30),...(plan.includes('tiers')?data.tierRows.flatMap(row=>row.games).slice(0,60):[])])]),blobs=[];
+ if(!data.plays.length)throw Error(data.words.empty);const plan=recapPlan(data),images=await loadCovers([...new Set([...data.games,...(plan.includes('tiers')?data.tierRows.flatMap(row=>row.games).slice(0,60):[])])]),blobs=[];
  for(const [index,kind]of plan.entries()){const [node,ctx]=canvas(),page=index+1,total=plan.length;
   if(kind==='wall'||kind==='wall2')wallSlide(ctx,data,images,page,total,kind==='wall2');
   else{frame(ctx,page,total);({cover:coverSlide,top:topSlide,played:playedSlide,tiers:tiersSlide,types:typesSlide,people:peopleSlide,calendar:calendarSlide,highlights:highlightsSlide})[kind](ctx,data,images,total);}
