@@ -30,7 +30,7 @@ test('frequency includes empty daily, weekly, and monthly buckets',()=>{
 });
 
 test('month start, month end, December-January and leap February boundaries',()=>{
- assert.deepEqual(periodForPreset('this-month','2026-10-01'),{label:'지난달',current:{start:'2026-10-01',end:'2026-10-01'},previous:{start:'2026-09-01',end:'2026-09-01'}});
+ assert.deepEqual(periodForPreset('this-month','2026-10-01'),{label:'지난달 같은 기간',current:{start:'2026-10-01',end:'2026-10-01'},previous:{start:'2026-09-01',end:'2026-09-01'}});
  assert.deepEqual(periodForPreset('this-month','2026-10-22').previous,{start:'2026-09-01',end:'2026-09-22'});
  assert.deepEqual(periodForPreset('this-month','2026-12-31').previous,{start:'2026-11-01',end:'2026-11-30'});
  assert.deepEqual(periodForPreset('last-month','2026-02-10').previous,{start:'2025-12-01',end:'2025-12-31'});
@@ -45,11 +45,36 @@ test('empty periods summarize to zero and exclude records outside the range',()=
 test('all-time periods and yearly counts span multiple years',()=>{const records=[record('2023-05-01'),record('2025-01-01'),record('2025-02-01')];assert.deepEqual(periodForPreset('all','2026-10-22',records).current,{start:'2023-05-01',end:'2025-02-01'});assert.deepEqual(yearlyCounts(records),[{year:'2023',count:1},{year:'2025',count:2}]);});
 
 test('period navigator steps whole months and years across boundaries',()=>{
- assert.deepEqual(periodForStep('month',0,'2026-10-22'),{...periodForPreset('this-month','2026-10-22'),title:'2026년 10월'});
- assert.deepEqual(periodForStep('month',-10,'2026-10-22'),{label:'이전 달',current:{start:'2025-12-01',end:'2025-12-31'},previous:{start:'2025-11-01',end:'2025-11-30'},title:'2025년 12월'});
- assert.deepEqual(periodForStep('month',-1,'2026-01-15'),{label:'이전 달',current:{start:'2025-12-01',end:'2025-12-31'},previous:{start:'2025-11-01',end:'2025-11-30'},title:'2025년 12월'});
+ assert.deepEqual(periodForStep('month',0,'2026-10-22'),{...periodForPreset('this-month','2026-10-22'),title:'2026년 10월',isCurrent:true});
+ assert.deepEqual(periodForStep('month',-10,'2026-10-22'),{label:'직전 달',current:{start:'2025-12-01',end:'2025-12-31'},previous:{start:'2025-11-01',end:'2025-11-30'},title:'2025년 12월'});
+ assert.deepEqual(periodForStep('month',-1,'2026-01-15'),{label:'직전 달',current:{start:'2025-12-01',end:'2025-12-31'},previous:{start:'2025-11-01',end:'2025-11-30'},title:'2025년 12월'});
  assert.deepEqual(periodForStep('month',-1,'2026-02-03').previous,{start:'2025-12-01',end:'2025-12-31'});
  assert.deepEqual(periodForStep('month',-7,'2024-09-10').current,{start:'2024-02-01',end:'2024-02-29'});
- assert.deepEqual(periodForStep('year',0,'2024-02-29'),{...periodForPreset('this-year','2024-02-29'),title:'2024년'});
- assert.deepEqual(periodForStep('year',-2,'2026-10-22'),{label:'이전 해',current:{start:'2024-01-01',end:'2024-12-31'},previous:{start:'2023-01-01',end:'2023-12-31'},title:'2024년'});
+ assert.deepEqual(periodForStep('year',0,'2024-02-29'),{...periodForPreset('this-year','2024-02-29'),title:'2024년',isCurrent:true});
+ assert.deepEqual(periodForStep('year',-2,'2026-10-22'),{label:'직전 해',current:{start:'2024-01-01',end:'2024-12-31'},previous:{start:'2023-01-01',end:'2023-12-31'},title:'2024년'});
+});
+
+test('last day of a short month compares with the whole previous month',()=>{
+ assert.deepEqual(periodForPreset('this-month','2026-02-28'),{label:'지난달',current:{start:'2026-02-01',end:'2026-02-28'},previous:{start:'2026-01-01',end:'2026-01-31'}});
+ assert.deepEqual(periodForPreset('this-month','2026-04-30').previous,{start:'2026-03-01',end:'2026-03-31'});
+ assert.deepEqual(periodForPreset('this-year','2025-02-28').previous,{start:'2024-01-01',end:'2024-02-29'});
+ assert.equal(periodForPreset('this-year','2026-12-31').label,'지난해');
+ assert.equal(periodForPreset('this-year','2026-12-02').label,'지난해 같은 기간');
+});
+
+test('records dated after today stay inside the current month and year, and later months are reachable',()=>{
+ const records=[record('2026-12-02'),record('2026-12-20'),record('2027-01-05')];
+ const month=periodForStep('month',0,'2026-12-02',records);
+ assert.deepEqual(month.current,{start:'2026-12-01',end:'2026-12-20'});
+ assert.deepEqual(month.previous,{start:'2026-11-01',end:'2026-11-20'});
+ assert.equal(summarizePeriod(records,month.current).plays,2);
+ assert.deepEqual(periodForStep('year',0,'2026-12-02',records).current,{start:'2026-01-01',end:'2026-12-20'});
+ assert.deepEqual(periodForStep('month',1,'2026-12-02',records),{label:'직전 달',current:{start:'2027-01-01',end:'2027-01-31'},previous:{start:'2026-12-01',end:'2026-12-31'},title:'2027년 1월'});
+});
+
+test('custom whole months compare with the same number of preceding whole months',()=>{
+ assert.deepEqual(customPeriod('2026-11-01','2026-11-30').previous,{start:'2026-10-01',end:'2026-10-31'});
+ assert.deepEqual(customPeriod('2026-01-01','2026-03-31').previous,{start:'2025-10-01',end:'2025-12-31'});
+ assert.deepEqual(customPeriod('2025-01-01','2025-12-31').previous,{start:'2024-01-01',end:'2024-12-31'});
+ assert.deepEqual(customPeriod('2026-11-03','2026-11-30').previous,{start:'2026-10-06',end:'2026-11-02'});
 });

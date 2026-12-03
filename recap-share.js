@@ -13,9 +13,9 @@ const W=1080,H=1350,X=72,CW=936,SELF='\u0000self',FONT='system-ui, -apple-system
 const plural=(n,one,many)=>`${n.toLocaleString('en-US')} ${n===1?one:many}`;
 const COPY={
  ko:{me:'나',dialog:'기간 결산 공유',formatSet:'여러 장',formatSetHint:'넘겨 보는 묶음',formatSingle:'한 장',formatSingleHint:'많이 한 게임 · 나의 성적 요약',scopeLabel:'공유 범위',formatLabel:'형식',lockedSet:n=>`${n}장 중 첫 장만 저장할 수 있어요 · 나머지는 Pro`,proTile:n=>`+${n}장 · Pro로 전체 보기`,showWinners:'우승자 표시',fullScores:'순위·점수 전체 표시',dayDialog:'최근 기록 공유',daySetHint:'그날 전체 + 게임별',daySingleHint:'그날 요약 한 장',scopePublic:'공개 SNS용',scopeFriends:'친구 공유용',scopePublicHint:'이름을 가리고 점수 비교는 빼요',scopeFriendsHint:'실명과 맞대결·점수까지 넣어요',creating:'결산 이미지를 만드는 중입니다.',readySet:n=>`${n}장 · 옆으로 넘겨 보세요.`,readySingle:'이미지를 저장하거나 SNS로 공유할 수 있습니다.',save:'이미지 저장',share:'SNS 공유',shareFailed:'공유하지 못했습니다. 이미지 저장을 이용해주세요.',createFailed:'결산 이미지를 만들지 못했습니다.',empty:'선택 기간에 공유할 기록이 없습니다.',previewAlt:n=>`결산 이미지 ${n}`,close:'닫기',
-  title:label=>`${label} 결산`,titleWith:(label,names)=>`${label} 결산 · ${names}`,plays:'플레이',days:'플레이한 날',games:'서로 다른 게임',swipe:'넘겨서 더 보기 →',topOf:preset=>preset==='month'?'이달의 게임':preset==='year'?'올해의 게임':'가장 많이 한 게임',
+  title:label=>`${label} 결산`,titleWith:(label,names)=>`${label} 결산 · ${names}`,plays:'플레이',days:'플레이한 날',games:'서로 다른 게임',swipe:'넘겨서 더 보기 →',topOf:(preset,model)=>preset==='month'?(model?.isCurrent?'이달의 게임':`${Number(model?.current?.start?.slice(5,7))}월의 게임`):preset==='year'?(model?.isCurrent?'올해의 게임':`${model?.current?.start?.slice(0,4)}년의 게임`):'가장 많이 한 게임',
   wall:(label,g,p)=>`${label} · 게임 ${g}개 · ${p}판`,moreGames:'게임 더',topTitle:'가장 많이 한 게임',tierTitle:'내 취향 티어',tierFav:'최애',tierSub:(label,n)=>`${label} 동안 ${n}개 게임 플레이 취향`,categoryLabel:'게임 종류',peopleLabel:'함께한 사람',categoryAll:'전체',categoryHint:'고른 종류의 판만으로 만들어요',categoryAllHint:'모든 판으로 만들어요',titleOf:(label,x)=>`${label} 결산 · ${x}`,playedTitle:'플레이한 게임',playedSub:(g,p)=>`서로 다른 게임 ${g}개 · ${p}판`,rhythm:'플레이 주기',everyDays:n=>`평균 ${n}일마다`,longestGap:n=>`가장 긴 공백 ${n}일`,oneDay:'하루에 모두',lastPlayed:d=>`마지막 ${d}`,typesSlide:'게임 종류',typeDetail:(plays,names)=>`${plays} · ${names.slice(0,3).join(', ')}${names.length>3?` 외 ${names.length-3}개`:''}`,moreN:n=>`+${n}`,playsN:n=>`${n.toLocaleString('ko-KR')}판`,newFavorite:'새로 기록한 게임 중 최다',sinceFirst:n=>`기록 시작 후 ${n}판`,topShare:'상위 게임 비중',topShareDetail:(a,b)=>`${b}판 중 ${a}판`,
-  peopleTitle:'함께한 사람들',peopleCount:'함께한 사람',groupPlays:'여럿이 한 판',rival:'가장 많이 맞붙은 상대',rivalDetail:n=>`${n}판 맞대결 · 최근 결과`,mostWins:'가장 많이 이긴 사람',together:'나와 가장 많이 함께한 사람',bestRate:'가장 높은 승률 · 5판 이상',variety:'가장 다양한 게임을 함께한 사람',gamesN:n=>`${n}종`,streakBest:'이 기간 최장 연승',streakN:n=>`${n}연승`,winsOf:(w,n)=>`${w}승 / ${n}판`,newFaces:'처음 함께한 사람',avgPlayers:'평균 인원',winsN:n=>`${n}승`,
+  peopleTitle:'함께한 사람들',peopleCount:'함께한 사람',groupPlays:'여럿이 한 판',rival:'가장 많이 맞붙은 상대',rivalDetail:n=>`${n}판 맞대결 · 최근 결과`,mostWins:'가장 많이 이긴 사람',together:'나와 가장 많이 함께한 사람',bestRate:'가장 높은 승률 · 5판 이상',variety:'가장 다양한 게임을 함께한 사람',gamesN:n=>`${n}종`,streakBest:'이 기간 최장 연승',streakN:n=>`${n}연승`,winsOf:(w,n)=>`${w}승 ${n-w}패`,newFaces:'처음 함께한 사람',avgPlayers:'평균 인원',winsN:n=>`${n}승`,
   calendarTitle:'플레이 달력',busiest:'가장 많이 한 날',streak:'최장 연속',daysN:n=>`${n}일`,dayPlays:n=>`하루에 ${n}판`,weekdayTitle:'요일별',weekdays:['일','월','화','수','목','금','토'],month:m=>`${m}월`,
   highlightsTitle:'이 기간의 기록',bestScore:'최고 점수',points:n=>`${n.toLocaleString('ko-KR')}점`,closest:'가장 적은 점수 차',blowout:'가장 큰 점수 차',blowHead:(game,n)=>`${game} ${n}점 차`,crowdTitle:'최다 인원',crowdHead:(game,n)=>`${game} · ${n}명`,wonBy:n=>`${n}점 차`,closeHead:(game,n)=>`${game} ${n}점 차`,markDetail:(kind,day,game)=>kind==='plays'?`${day} · 그 판: ${game}`:kind==='games'?`${day} · 그 게임: ${game}`:day,milestone:'달성 기록',
   ms:{plays:n=>`전체 게임 통산 ${n}판째`,days:n=>`플레이한 날 ${n}일째`,games:n=>`서로 다른 게임 ${n}개째`,game:(n,g)=>`${g} 통산 ${n}판째`},medalTop:{plays:'통산',days:'플레이한 날',games:'서로 다른 게임'},medalBottom:{plays:'번째 플레이',days:'일째',games:'개째',game:'번째 플레이'},
@@ -24,7 +24,7 @@ const COPY={
  en:{me:'Me',dialog:'Share recap',formatSet:'Carousel',formatSetHint:'Swipe through',formatSingle:'Single',formatSingleHint:'Top games and my results',scopeLabel:'Share with',formatLabel:'Format',lockedSet:n=>`Only the first of ${n} can be saved · the rest with Pro`,proTile:n=>`+${n} · See all with Pro`,showWinners:'Show winners',fullScores:'Full rankings & scores',dayDialog:'Share game day',daySetHint:'Day + each game',daySingleHint:'Day summary only',scopePublic:'Public',scopeFriends:'Friends',scopePublicHint:'Names hidden, no score comparisons',scopeFriendsHint:'Real names, rivals and scores',creating:'Creating recap images…',readySet:n=>`${n} images · swipe to view.`,readySingle:'Save the image or share it.',save:'Save',share:'Share',shareFailed:"Couldn't share. Please save the images instead.",createFailed:"Couldn't create the recap images.",empty:'There are no records to share in this period.',previewAlt:n=>`Recap image ${n}`,close:'Close',
   title:label=>`${label} Recap`,titleWith:(label,names)=>`${label} Recap · with ${names}`,plays:'Plays',days:'Play days',games:'Games',swipe:'Swipe for more →',topOf:preset=>preset==='month'?'Game of the month':preset==='year'?'Game of the year':'Top game',
   wall:(label,g,p)=>`${label} · ${plural(g,'game','games')} · ${plural(p,'play','plays')}`,moreGames:'more games',topTitle:'Most played',tierTitle:'My taste tiers',tierFav:'FAV',tierSub:(label,n)=>`Taste across ${plural(n,'game','games')} played in ${label}`,categoryLabel:'Game type',peopleLabel:'Played with',categoryAll:'All',categoryHint:'Only plays of this type',categoryAllHint:'All plays',titleOf:(label,x)=>`${label} Recap · ${x}`,playedTitle:'Games played',playedSub:(g,p)=>`${plural(g,'game','games')} · ${plural(p,'play','plays')}`,rhythm:'Play rhythm',everyDays:n=>`Every ${plural(n,'day','days')}`,longestGap:n=>`Longest break ${plural(n,'day','days')}`,oneDay:'All in one day',lastPlayed:d=>`Last ${d}`,typesSlide:'Game types',typeDetail:(plays,names)=>`${plays} · ${names.slice(0,3).join(', ')}${names.length>3?` +${names.length-3} more`:''}`,moreN:n=>`+${n}`,playsN:n=>plural(n,'play','plays'),newFavorite:'Top newly logged',sinceFirst:n=>`${plural(n,'play','plays')} since first logged`,topShare:'Top games share',topShareDetail:(a,b)=>`${a} of ${plural(b,'play','plays')}`,
-  peopleTitle:'Play partners',peopleCount:'Players',groupPlays:'Group plays',rival:'Most-played opponent',rivalDetail:n=>`${plural(n,'game','games')} head to head · recent results`,mostWins:'Most wins',together:'Played most with me',bestRate:'Best win rate · 5+ games',variety:'Most games tried together',gamesN:n=>plural(n,'game','games'),streakBest:'Longest win streak',streakN:n=>`${n} in a row`,winsOf:(w,n)=>`${w} of ${n}`,newFaces:'New faces',avgPlayers:'Avg. players',winsN:n=>plural(n,'win','wins'),
+  peopleTitle:'Play partners',peopleCount:'Players',groupPlays:'Group plays',rival:'Most-played opponent',rivalDetail:n=>`${plural(n,'game','games')} head to head · recent results`,mostWins:'Most wins',together:'Played most with me',bestRate:'Best win rate · 5+ games',variety:'Most games tried together',gamesN:n=>plural(n,'game','games'),streakBest:'Longest win streak',streakN:n=>`${n} in a row`,winsOf:(w,n)=>`${w}W ${n-w}L`,newFaces:'New faces',avgPlayers:'Avg. players',winsN:n=>plural(n,'win','wins'),
   calendarTitle:'Play calendar',busiest:'Busiest day',streak:'Longest streak',daysN:n=>plural(n,'day','days'),dayPlays:n=>`${plural(n,'play','plays')} in a day`,weekdayTitle:'By weekday',weekdays:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],month:m=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1],
   highlightsTitle:'Highlights',bestScore:'Top score',points:n=>`${n.toLocaleString('en-US')} pts`,closest:'Smallest margin',blowout:'Biggest win',blowHead:(game,n)=>`${game} · ${plural(n,'point','points')}`,crowdTitle:'Biggest table',crowdHead:(game,n)=>`${game} · ${n} players`,wonBy:n=>`Won by ${n}`,closeHead:(game,n)=>`${game} · ${plural(n,'point','points')}`,markDetail:(kind,day,game)=>kind==='plays'?`${day} · that play: ${game}`:kind==='games'?`${day} · that game: ${game}`:day,milestone:'Milestone',
   ms:{plays:n=>`Play #${n}`,days:n=>`Play day #${n}`,games:n=>`Game #${n} tried`,game:(n,g)=>`${g}: ${n} plays all-time`},medalTop:{plays:'Total plays',days:'Play days',games:'Games tried'},medalBottom:{plays:'reached',days:'reached',games:'reached',game:'plays'},
@@ -35,6 +35,8 @@ export const recapCopy=lang=>COPY[shareLanguage(lang)];
 
 export {maskName};
 
+// 공유 이미지 티어 띠: 남색 배경에 맞춰 최애는 앱 강조 금색, S→C는 밝은 하늘색에서 어두운 남색으로(밝을수록 좋아함). [띠 색, 글자 색].
+const SHARE_TIER={fav:['#ffcf5c','#2a1d00'],s:['#9fd0ff','#0b1d33'],a:['#5f9fe3','#071524'],b:['#3a679c','#e3eefa'],c:['#263f5f','#9fb6d0']};
 const byDate=(a,b)=>a.date.localeCompare(b.date)||String(a.createdAt||'').localeCompare(String(b.createdAt||''));
 const MS_RANK={plays:4,days:3,games:2,game:1};
 // 공유 범위: public(기본)은 이름을 가리고 라이벌 대결·접전 점수를 뺀다, friends는 실명과 대결·점수 포함.
@@ -49,7 +51,10 @@ export function recapData(records,model,profile,{locale,scope='public',category=
  // 나는 기록에 적힌 닉네임 그대로(가리지 않음), 다른 사람은 공개용이면 가림.
  const shown=person=>!mask?String(person.name).trim():maskName(person.name);
  // 사람: 경쟁 기록의 이름 있는 플레이어. 나는 별칭과 상관없이 한 줄, 나와 같이 한 판은 상대 전적으로도 센다.
- const people=new Map(),versus=new Map();let best=null,close=null,blow=null,crowd=null,myBest=null;
+ // 점수 하이라이트: 게임마다 점수 크기가 달라 서로 다른 게임의 점수를 그대로 비교하지 않는다.
+ // 최고 점수는 가장 많이 한 점수 게임 안에서, 접전·압승은 이긴 쪽 점수 대비 차이 비율로 고른다. 홀덤 칩은 점수가 아니라 뺀다.
+ const chipsGame=play=>/홀덤|hold[’']?em/i.test(String(play.game?.name||'')),bestBy=new Map(),myBestBy=new Map();
+ const people=new Map(),versus=new Map();let close=null,blow=null,crowd=null;
  for(const play of plays){
   if(play.rule==='cooperative')continue;const wins=new Set(winnerIds(play)),known=wins.size>0,me=meIn(play,profile);
   for(const person of play.players){
@@ -58,13 +63,13 @@ export function recapData(records,model,profile,{locale,scope='public',category=
    if(me&&!self&&known){const vs=versus.get(key)||{key,name:row.name,shared:0,mine:0,theirs:0,results:[]},mine=wins.has(me.id),theirs=wins.has(person.id);vs.shared++;if(mine&&!theirs)vs.mine++;if(theirs&&!mine)vs.theirs++;vs.results.push(mine&&!theirs?'w':theirs&&!mine?'l':'d');versus.set(key,vs);}
   }
   const scored=play.players.filter(person=>person.anonymous!==true&&typeof person.score==='number'&&Number.isFinite(person.score));
-  if(play.rule!=='lowest')for(const person of scored){if(!best||person.score>best.score)best={score:person.score,play,who:shown(person,me?.id===person.id)};if(me?.id===person.id&&(!myBest||person.score>myBest.score))myBest={score:person.score,play};}
-  if(scored.length>=2&&!play.players.some(person=>person.teamId)){const sorted=[...scored].sort((a,b)=>play.rule==='lowest'?a.score-b.score:b.score-a.score),gap=Math.abs(sorted[0].score-sorted[1].score),big=Math.max(Math.abs(sorted[0].score),Math.abs(sorted[1].score))>=10;if(gap>0&&big&&(!close||gap<=close.gap))close={gap,play,scores:[sorted[0].score,sorted[1].score]};if(gap>=10&&(!blow||gap>blow.gap))blow={gap,play,who:shown(sorted[0],me?.id===sorted[0].id)};}
+  if(play.rule!=='lowest')for(const person of scored){const key=gameKey(play.game),top=bestBy.get(key),mine=myBestBy.get(key);if(!chipsGame(play)&&(!top||person.score>top.score))bestBy.set(key,{score:person.score,play,who:shown(person,me?.id===person.id)});if(me?.id===person.id&&(!mine||person.score>mine.score))myBestBy.set(key,{score:person.score,play});}
+  if(scored.length>=2&&!chipsGame(play)&&!play.players.some(person=>person.teamId)){const sorted=[...scored].sort((a,b)=>play.rule==='lowest'?a.score-b.score:b.score-a.score),gap=Math.abs(sorted[0].score-sorted[1].score),scale=Math.max(Math.abs(sorted[0].score),Math.abs(sorted[1].score)),big=scale>=10,ratio=big?gap/scale:0;if(gap>0&&big&&(!close||ratio<=close.ratio))close={gap,ratio,play,scores:[sorted[0].score,sorted[1].score]};if(gap>=10&&(!blow||ratio>blow.ratio))blow={gap,ratio,play,who:shown(sorted[0],me?.id===sorted[0].id)};}
   const table=play.players.length;if(table>=5&&(!crowd||table>crowd.count))crowd={count:table,play};
  }
+ // 나와 함께한 판 수: 협력 게임·결과를 안 적은 판까지 모두 센다(상대 전적 versus는 결과 있는 경쟁 판만).
+ const withMe=new Map();for(const play of plays){const me=meIn(play,profile);if(!me)continue;for(const person of play.players){const name=String(person.name||'').trim();if(person.anonymous===true||!name||person.id===me.id)continue;const key=nameKey(name),row=withMe.get(key)||{key,name:shown(person,false),shared:0};row.shared++;withMe.set(key,row);}}
  const rows=[...people.values()],others=rows.filter(row=>!row.isSelf),together=[...versus.values()];
- const mostWins=[...rows].sort((a,b)=>b.wins-a.wins||a.plays-b.plays)[0],rated=rows.filter(row=>row.known>=5).map(row=>({...row,rate:row.wins/row.known})).sort((a,b)=>b.rate-a.rate||b.known-a.known)[0];
- const partner=together.length?[...together].sort((a,b)=>b.shared-a.shared)[0]:[...others].sort((a,b)=>b.plays-a.plays)[0];
  const rival=mask?null:together.filter(vs=>!model.people||model.people.keys.includes(vs.key)).filter(vs=>vs.shared>=3).sort((a,b)=>b.shared-a.shared||Math.abs(a.mine-a.theirs)-Math.abs(b.mine-b.theirs))[0]||null;
  // 함께한 사람 지표: 가장 다양한 게임(다른 사람), 이 기간 최장 연승(3연승 이상), 새 얼굴(이 기간 전 기록에 없던 사람), 평균 인원.
  const variety=new Map(),streaks=new Map(),runs=new Map(),earlier=new Set();
@@ -75,9 +80,9 @@ export function recapData(records,model,profile,{locale,scope='public',category=
  // 사람 줄: 항목마다 순위 목록에서 아직 안 나온 사람을 고른다(한 사람이 모든 줄을 차지하지 않게).
  const used=new Set(),pick=(list,ok)=>{const row=list.find(item=>ok(item)&&!used.has(item.key));if(row)used.add(row.key);return row;};
  const personRows=[];
- const winner=pick([...rows].sort((a,b)=>b.wins-a.wins||a.plays-b.plays),row=>row.wins>0);if(winner)personRows.push({icon:'🏆',name:winner.name,title:words.mostWins,value:words.winsOf(winner.wins,winner.plays)});
+ const winner=pick([...rows].sort((a,b)=>b.wins-a.wins||a.plays-b.plays),row=>row.wins>0);if(winner)personRows.push({icon:'🏆',name:winner.name,title:words.mostWins,value:words.winsOf(winner.wins,winner.known)});
  const rate=pick(rows.filter(row=>row.known>=5).map(row=>({...row,rate:row.wins/row.known})).sort((a,b)=>b.rate-a.rate||b.known-a.known),row=>row.wins>0);if(rate)personRows.push({icon:'🎯',name:rate.name,title:words.bestRate,value:`${Math.round(rate.rate*100)}%`});
- const mate=pick(together.length?[...together].sort((a,b)=>b.shared-a.shared):[...others].sort((a,b)=>b.plays-a.plays),()=>true);if(mate)personRows.push({icon:'🤝',name:mate.name,title:words.together,value:words.playsN(mate.shared??mate.plays)});
+ const mate=pick(withMe.size?[...withMe.values()].sort((a,b)=>b.shared-a.shared||a.name.localeCompare(b.name)):[...others].sort((a,b)=>b.plays-a.plays),()=>true);if(mate)personRows.push({icon:'🤝',name:mate.name,title:words.together,value:words.playsN(mate.shared??mate.plays)});
  const diverse=pick([...variety.values()].sort((a,b)=>b.games.size-a.games.size),row=>row.games.size>=3);if(diverse)personRows.push({icon:'🎲',name:diverse.name,title:words.variety,value:words.gamesN(diverse.games.size)});
  const streak=pick([...streaks.values()].sort((a,b)=>b.run-a.run),row=>row.run>=3);if(streak)personRows.push({icon:'🔥',name:streak.name,title:words.streakBest,value:words.streakN(streak.run)});
  const marks=(model.people||byType?[]:milestones(records,range)).sort((a,b)=>MS_RANK[b.kind]-MS_RANK[a.kind]||b.count-a.count),markTitle=mark=>mark.kind==='game'?words.ms.game(mark.count,gameOf(mark.play)?.name||''):words.ms[mark.kind](mark.count);
@@ -90,19 +95,23 @@ export function recapData(records,model,profile,{locale,scope='public',category=
  const categories=SHARE_TYPES.map(([key,color])=>{const row=typeRows.get(key);return row?{key,color,name:shareTypeName(key,lang),count:row.count,pct:Math.round(row.count/plays.length*100),names:[...row.games].sort((a,b)=>b[1]-a[1]).map(([gameKey])=>games.get(gameKey).name)}:null;}).filter(Boolean).sort((a,b)=>b.count-a.count);
  // 게임마다 판 수가 모두 같으면(예: 함께한 사람으로 골라 모두 1판) '많이 한' 순위는 뜻이 없다.
  const uniform=list.length>=2&&list[0].count===list.at(-1).count;
+ // '이달의 게임'처럼 한 게임을 대표로 세우는 건 2판 이상 단독 1위일 때만(동점·1판이면 이름순 우연).
+ const leader=list[0]&&list[0].count>=2&&list[0].count>(list[1]?.count||0)?list[0]:null;
+ // 최고 점수: 점수를 적은 게임 중 가장 많이 한 게임에서(판 수가 같으면 최근에 한 게임). 내 최고 점수도 같은 기준.
+ const mainGame=scores=>list.filter(game=>scores.has(game.key)).sort((x,y)=>y.count-x.count||y.last.localeCompare(x.last))[0],bestGame=mainGame(bestBy),best=bestGame?bestBy.get(bestGame.key):null,myGame=mainGame(myBestBy),myBest=myGame?myBestBy.get(myGame.key):null;
  // 플레이 주기: 플레이한 날 사이 평균·가장 긴 간격(일).
  const playDates=[...new Set(plays.map(play=>play.date))].sort(),gaps=playDates.slice(1).map((day,index)=>Math.round((Date.parse(day)-Date.parse(playDates[index]))/86400000)),rhythm={days:playDates.length,every:gaps.length?Math.max(1,Math.round(gaps.reduce((sum,gap)=>sum+gap,0)/gaps.length)):0,longest:gaps.length?Math.max(...gaps):0,last:playDates.at(-1)||''};
  const selfNames=new Map();for(const play of plays){const me=meIn(play,profile),name=String(me?.name||'').trim();if(me&&name)selfNames.set(name,(selfNames.get(name)||0)+1);}
  // 개인 티어(게임 탭에서 정한 것): 이 기간 플레이한 게임만 티어 순서로. 기록의 게임 키가 다르면(이름 기록 → BGG 게임) 맞춘 게임 키로도 찾는다.
- const resolve=Object.keys(tiers).length?gameResolver(records):null,tierOf=game=>tiers[game.key]||tiers[gameKey(resolve(game.game))]||'',tierRows=resolve?GAME_TIERS.map(tier=>({id:tier.id,color:tier.color,label:tier.id==='fav'?words.tierFav:tier.label,games:list.filter(game=>tierOf(game)===tier.id)})).filter(row=>row.games.length):[],tierCount=tierRows.reduce((sum,row)=>sum+row.games.length,0);
- return {self:rows.find(row=>row.isSelf)||null,myBest:myBest&&{score:myBest.score,game:gameOf(myBest.play)?.name||'',chips:/홀덤|hold[’']?em/i.test(String(myBest.play.game?.name||''))},partner:mate?{name:mate.name,count:mate.shared??mate.plays}:null,tierRows,tierCount,unranked:list.length-tierCount,lang,words,model,scope,mask,selfName:[...selfNames].sort((a,b)=>b[1]-a[1])[0]?.[0]||words.me,peopleCount:others.length,newFaces:others.filter(row=>!earlier.has(row.key)).length,avgPlayers:plays.length?Math.round(plays.reduce((sum,play)=>sum+play.players.length,0)/plays.length*10)/10:0,label,title:(model.people?words.titleWith(label,peopleLabel(model.people.names.map(name=>mask?maskName(name):name),lang)):byType?words.titleOf(label,shareTypeName(category,lang)):words.title(label))+(model.people&&byType?` · ${shareTypeName(category,lang)}`:''),category:byType?category:'all',categories,uniform,rhythm,range,plays,games:list,firsts:newGames,allNew,days:playDays(plays),calendarDays,personRows,rival,best,close,blow,crowd,marks,markTitle,coop:{total:coop.length,wins:coopWins,losses:coopLosses,top:list.find(game=>coop.some(play=>gameKey(play.game)===game.key))},previous,focus,focusWinners,dayCount:new Set(plays.map(play=>play.date)).size,gameOf};
+ const resolve=Object.keys(tiers).length?gameResolver(records):null,tierOf=game=>tiers[game.key]||tiers[gameKey(resolve(game.game))]||'',tierRows=resolve?GAME_TIERS.map(tier=>({id:tier.id,color:SHARE_TIER[tier.id]?.[0]||tier.color,ink:SHARE_TIER[tier.id]?.[1]||'#15171c',label:tier.id==='fav'?words.tierFav:tier.label,games:list.filter(game=>tierOf(game)===tier.id)})).filter(row=>row.games.length):[],tierCount=tierRows.reduce((sum,row)=>sum+row.games.length,0);
+ return {self:rows.find(row=>row.isSelf)||null,myBest:myBest&&{score:myBest.score,game:gameOf(myBest.play)?.name||'',chips:/홀덤|hold[’']?em/i.test(String(myBest.play.game?.name||''))},partner:mate?{name:mate.name,count:mate.shared??mate.plays}:null,tierRows,tierCount,unranked:list.length-tierCount,lang,words,model,scope,mask,selfName:[...selfNames].sort((a,b)=>b[1]-a[1])[0]?.[0]||words.me,peopleCount:others.length,newFaces:others.filter(row=>!earlier.has(row.key)).length,avgPlayers:plays.length?Math.round(plays.reduce((sum,play)=>sum+play.players.length,0)/plays.length*10)/10:0,label,title:(model.people?words.titleWith(label,peopleLabel(model.people.names.map(name=>mask?maskName(name):name),lang)):byType?words.titleOf(label,shareTypeName(category,lang)):words.title(label))+(model.people&&byType?` · ${shareTypeName(category,lang)}`:''),category:byType?category:'all',categories,uniform,leader,rhythm,range,plays,games:list,firsts:newGames,allNew,days:playDays(plays),calendarDays,personRows,rival,best,close,blow,crowd,marks,markTitle,coop:{total:coop.length,wins:coopWins,losses:coopLosses,top:list.find(game=>coop.some(play=>gameKey(play.game)===game.key))},previous,focus,focusWinners,dayCount:new Set(plays.map(play=>play.date)).size,gameOf};
 }
 
 // 여러 장 구성: 데이터가 없는 장은 뺀다. 표지 격자는 게임 9개 이상(한 장 12칸, 18개 이상이면 두 장).
 export function recapPlan(data){
  const plan=['cover'];if(data.games.length>=9)plan.push('wall');
  if(data.games.length>=2)plan.push(data.uniform?'played':'top');if(data.tierCount>=3)plan.push('tiers');if(data.categories.length>=2||data.uniform&&data.categories.length)plan.push('types');if(data.personRows.length+(data.rival?1:0)>=2)plan.push('people');
- if(data.model.preset!=='all'&&data.calendarDays<=366)plan.push('calendar');if(highlightItems(data).length>=2)plan.push('highlights');
+ if(data.model.preset!=='all'&&data.calendarDays<=366&&data.dayCount>=3)plan.push('calendar');if(highlightItems(data).length>=2)plan.push('highlights');
  return plan;
 }
 const date=(data,value)=>formatShareDate(value,data.lang);
@@ -137,7 +146,7 @@ async function loadCovers(games){const images=new Map();await Promise.all(games.
 
 function coverSlide(ctx,data,images,total){
  const words=data.words,shown=data.games.slice(0,3),top=452,h=788,gap=24;heading(ctx,data.title,rangeText(data));metrics(ctx,data,250,172);
- const hero=data.uniform?shown[0].name:`${words.topOf(data.model.preset)} · ${shown[0].name}`;
+ const hero=data.leader?`${words.topOf(data.model.preset,data.model)} · ${shown[0].name}`:shown[0].name;
  if(shown.length===1)tile(ctx,images,shown[0],X,top,CW,h,hero,38);
  else if(shown.length===2){const w=(CW-gap)/2;tile(ctx,images,shown[0],X,top,w,h,hero,30);tile(ctx,images,shown[1],X+w+gap,top,w,h,shown[1].name,30);}
  else{const big=Math.round((CW-gap)*.57),small=CW-gap-big,half=(h-gap)/2;tile(ctx,images,shown[0],X,top,big,h,hero,34);tile(ctx,images,shown[1],X+big+gap,top,small,half,shown[1].name,26);tile(ctx,images,shown[2],X+big+gap,top+half+gap,small,half,shown[2].name,26);}
@@ -227,7 +236,7 @@ function tiersSlide(ctx,data,images){
  while(f.total>avail){const index=f.lines.indexOf(Math.max(...f.lines));if(f.lines[index]<=1)break;f.lines[index]--;f.total-=size+gap;}
  let y=top;rows.forEach((row,index)=>{const h=f.height(f.lines[index]),cap=f.cols*f.lines[index],more=row.games.length>cap,shown=row.games.slice(0,more?cap-1:cap),at=k=>[X+labelW+gap+(k%f.cols)*(size+gap),y+gap+Math.floor(k/f.cols)*(size+gap)];
   fillRound(ctx,X,y,CW,h,18,'rgba(255,255,255,.07)');fillRound(ctx,X,y,labelW,h,18,row.color);ctx.fillStyle=row.color;ctx.fillRect(X+labelW-18,y,18,h);
-  line(ctx,row.label,X+labelW/2,y+h/2+(row.label.length>1?12:18),labelW-20,{size:row.label.length>1?34:54,min:18,weight:900,color:'#15171c',align:'center'});
+  line(ctx,row.label,X+labelW/2,y+h/2+(row.label.length>1?12:18),labelW-20,{size:row.label.length>1?34:54,min:18,weight:900,color:row.ink,align:'center'});
   shown.forEach((game,k)=>{const [x,cy]=at(k);cover(ctx,images.get(game.key),game.name,x,cy,size,size,12);});
   if(more){const [x,cy]=at(shown.length);fillRound(ctx,x,cy,size,size,12,'#13233a');line(ctx,`+${row.games.length-shown.length}`,x+size/2,cy+size/2+Math.round(size/9),size-12,{size:Math.round(size/3),min:16,weight:800,align:'center'});}
   y+=h+rowGap;});
@@ -250,15 +259,15 @@ export async function createRecapSet(data){
 
 // 한 장(요약형): 제목·달성 기록 한 줄 → 판 수·게임 수·내 승률 → 많이 한 게임 Top 3 표지(이름은 글자 크기 그대로, 넘치면 …) → 나의 성적(승패 · 최고 점수와 그 게임) · 함께한 사람.
 const T=(data,ko,en)=>data.lang==='ko'?ko:en;
-const pctOf=self=>self&&self.known?Math.round(self.wins/self.known*100):null;
+const pctOf=self=>self&&self.known>=5?Math.round(self.wins/self.known*100):null;
 function coreMetrics(data){const rate=pctOf(data.self),items=[[T(data,`${data.plays.length}판`,String(data.plays.length)),data.words.plays],[T(data,`${data.games.length}개`,String(data.games.length)),data.words.games]];items.push(rate!==null?[`${rate}%`,T(data,'내 승률','My win rate')]:[String(data.dayCount),data.words.days]);return items;}
-function myCard(data){const self=data.self;if(!self||!self.plays)return null;const rate=pctOf(self),best=data.myBest?(data.myBest.chips?T(data,`최고 +${data.myBest.score}칩`,`Best +${data.myBest.score} chips`):T(data,`최고 ${data.myBest.score}점`,`Best ${data.myBest.score}`))+(data.myBest.game?` · ${data.myBest.game}`:''):'';return {title:T(data,'나의 성적','My results'),headline:T(data,`${self.wins}승 / ${self.plays}판`,`${self.wins}W / ${self.plays}`),detail:best||(rate!==null?T(data,`승률 ${rate}%`,`${rate}% wins`):'')};}
+function myCard(data){const self=data.self;if(!self||!self.known)return null;const rate=pctOf(self),best=data.myBest?(data.myBest.chips?T(data,`최고 +${data.myBest.score}칩`,`Best +${data.myBest.score} chips`):T(data,`최고 ${data.myBest.score}점`,`Best ${data.myBest.score}`))+(data.myBest.game?` · ${data.myBest.game}`:''):'';return {title:T(data,'나의 성적','My results'),headline:T(data,`${self.wins}승 ${self.known-self.wins}패`,`${self.wins}W ${self.known-self.wins}L`),detail:best||(rate!==null?T(data,`승률 ${rate}%`,`${rate}% wins`):'')};}
 // 친구용은 가장 많이 함께한 사람 이름, 공개용은 이름 없이 인원·새 얼굴.
 function peopleCard(data){if(!data.mask&&data.partner)return {title:T(data,'가장 많이 함께한 사람','Played most with'),headline:data.partner.name,detail:T(data,`함께 ${data.partner.count}판`,`${data.partner.count} plays together`)};if(data.peopleCount)return {title:T(data,'함께한 사람','Played with'),headline:T(data,`${data.peopleCount}명`,`${data.peopleCount}`),detail:[data.newFaces?T(data,`새 얼굴 ${data.newFaces}명`,`${data.newFaces} new`):'',data.avgPlayers?T(data,`한 판 평균 ${data.avgPlayers}명`,`avg ${data.avgPlayers} per play`):''].filter(Boolean).join(' · ')};return null;}
 export async function createRecapSingle(data){
  const words=data.words;if(!data.plays.length)throw Error(words.empty);
  const shown=data.games.slice(0,3),images=await loadCovers(shown),[node,ctx]=canvas(),top=data.games[0],mark=data.marks[0];
- frame(ctx,1,1);heading(ctx,data.title,mark?'🏅 '+data.markTitle(mark):data.uniform?words.trait.played(data.games.length,data.plays.length):words.trait.top(top.name));
+ frame(ctx,1,1);heading(ctx,data.title,mark?'🏅 '+data.markTitle(mark):data.leader?words.trait.top(top.name):words.trait.played(data.games.length,data.plays.length));
  const items=coreMetrics(data),gap=24,mw=(CW-gap*2)/3,size=uniformSize(ctx,items.map(([value])=>value),mw-40,60,30);items.forEach(([value,label],index)=>metric(ctx,{x:X+index*(mw+gap),y:250,w:mw,h:150},value,label,{center:true,size}));
  const w=(CW-gap*2)/3,y=470,h=330,left=X+(CW-(w*shown.length+gap*(shown.length-1)))/2;
  line(ctx,T(data,'많이 한 게임','Most played'),X,y-30,CW,{size:26,weight:700,color:'#9fc8f7'});

@@ -880,7 +880,7 @@ function dictionary(){return /*<dict>*/{
 "플레이 빈도":"Play frequency",
 "연도별 추이":"By year",
 "년":"",
-"지난달":"last month",
+"지난달":"last month","지난달 같은 기간":"same period last month","지난해 같은 기간":"same period last year","직전 달":"previous month","직전 해":"previous year",
 "전전달":"two months ago",
 "지난해":"last year",
 "전년":"previous year",

@@ -18,7 +18,8 @@ test('public recap hides other names and the rival, friends recap shows them',()
  const friends=recapData(records,month,profile,{locale:'ko-KR',scope:'friends'});
  assert.deepEqual([friends.rival.name,friends.rival.mine,friends.rival.theirs,friends.rival.results.join('')],['김민수',2,2,'wlwl']);
  assert.ok(data.personRows.every(row=>row.name!=='김민수'));
- assert.deepEqual([data.close.gap,data.best.score,data.best.who],[1,30,'나*']);
+ // 접전은 이긴 점수 대비 차이 비율: 30:28(2점, 7%)이 10:9(1점, 10%)보다 치열하다.
+ assert.deepEqual([data.close.gap,data.best.score,data.best.who],[2,30,'나*']);
  assert.ok(data.personRows.some(row=>row.name==='김**'));
 });
 
@@ -36,7 +37,8 @@ test('carousel plan adds one cover wall page for 9+ games',()=>{
 test('single recap summary data: my wins and best score, partner only for friends, milestone says the game total',()=>{
  const records=[play('1','2026-10-01'),play('2','2026-10-02','아줄',{players:[{id:'a',name:'나',score:12,winner:false},{id:'b',name:'김민수',score:40,winner:true}]})];
  const pub=recapData(records,month,profile,{locale:'ko'}),friends=recapData(records,month,profile,{locale:'ko',scope:'friends'});
- assert.deepEqual([pub.self.wins,pub.self.plays,pub.myBest],[1,2,{score:30,game:'카탄',chips:false}]);
+ // 내 최고 점수는 가장 많이 한 게임 안에서(동점이면 최근에 한 아줄), 다른 게임 점수끼리 비교하지 않는다.
+ assert.deepEqual([pub.self.wins,pub.self.plays,pub.myBest],[1,2,{score:12,game:'아줄',chips:false}]);
  assert.deepEqual(friends.partner,{name:'김민수',count:2});
  const words=recapCopy('ko');assert.equal(words.ms.game(100,'윙스팬'),'윙스팬 통산 100판째');assert.equal(words.ms.plays(200),'전체 게임 통산 200판째');
 });
@@ -53,7 +55,7 @@ test('people slide data: wins out of plays, variety, streak, new faces; mileston
  const p=(id,date,game,winner)=>({id,date,createdAt:date+'T12:00:00Z',game:{name:game,bggId:''},rule:'highest',players:['나','김민수','지영'].map((name,i)=>({id:'p'+i,name,score:null,winner:name===winner}))});
  const records=[p('old','2026-09-01','카탄','나'),...['카탄','아줄','스플렌더','카탄'].map((game,i)=>p('n'+i,'2026-10-0'+(i+1),game,'김민수'))];
  const data=recapData(records,month,profile,{locale:'ko-KR'});
- assert.deepEqual(data.personRows.map(row=>[row.title,row.name,row.value]),[['가장 많이 이긴 사람','김**','4승 / 4판'],['나와 가장 많이 함께한 사람','지*','4판']],'each row picks someone not shown yet');
+ assert.deepEqual(data.personRows.map(row=>[row.title,row.name,row.value]),[['가장 많이 이긴 사람','김**','4승 0패'],['나와 가장 많이 함께한 사람','지*','4판']],'each row picks someone not shown yet');
  assert.deepEqual([data.newFaces,data.avgPlayers],[0,3]);
  assert.equal(recapCopy('ko').markDetail('plays','10월1일','카탄'),'10월1일 · 그 판: 카탄');assert.equal(recapCopy('ko').markDetail('days','10월1일','카탄'),'10월1일');
 });
@@ -107,4 +109,25 @@ test('recap best score from a hold’em game is counted in chips',()=>{
  const play={id:'h',date:'2026-10-05',createdAt:'2026-10-05T10:00:00Z',game:{name:'텍사스 홀덤',bggId:''},rule:'highest',players:[{id:'a',name:'나',score:120,isSelf:true},{id:'b',name:'김민수',score:-120}]};
  const data=recapData([play],month,{primary:'나',aliases:[]},{locale:'ko-KR'});
  assert.equal(data.myBest.chips,true);
+});
+
+test('score highlights: chips and cross-game scales do not decide them; partner counts every shared play',()=>{
+ const pp=(a,b)=>[{id:'a',name:'나',score:a},{id:'b',name:'김민수',score:b}];
+ const records=[play('1','2026-10-01','테라포밍 마스',{players:pp(120,80)}),play('2','2026-10-02',"Texas Hold'em",{players:pp(5000,-5000)}),
+  play('3','2026-10-03','팬데믹',{rule:'cooperative',cooperativeResult:'success',players:pp(null,null)}),play('4','2026-10-04','아줄',{noScores:true,players:pp(null,null)}),
+  play('5','2026-10-05','아줄',{players:pp(60,40)}),play('6','2026-10-06','아줄',{players:pp(50,45)})];
+ const data=recapData(records,month,profile,{locale:'ko',scope:'friends'});
+ assert.deepEqual([data.best.score,data.gameOf(data.best.play).name],[60,'아줄']);
+ assert.notEqual(data.gameOf(data.blow.play).name,"Texas Hold'em");
+ assert.deepEqual(data.partner,{name:'김민수',count:6});
+ assert.equal(data.leader.name,'아줄');
+});
+
+test('win rate needs five results and a lone two-play leader names the game of the month',()=>{
+ const one=recapData([play('1','2026-10-01')],month,profile,{locale:'ko'});
+ assert.equal(one.leader,null);
+ const tie=recapData([play('1','2026-10-01','카탄'),play('2','2026-10-02','카탄'),play('3','2026-10-03','아줄'),play('4','2026-10-04','아줄')],month,profile,{locale:'ko'});
+ assert.equal(tie.leader,null);
+ const words=recapCopy('ko');assert.equal(words.topOf('month',{...month,isCurrent:true}),'이달의 게임');assert.equal(words.topOf('month',month),'10월의 게임');assert.equal(words.topOf('year',{current:{start:'2025-01-01'}}),'2025년의 게임');
+ assert.ok(!recapPlan(recapData([play('1','2026-10-01'),play('2','2026-10-02','아줄')],month,profile,{locale:'ko'})).includes('calendar'),'two play days are too few for a calendar page');
 });
