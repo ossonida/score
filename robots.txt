@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://score-one-gray.vercel.app/sitemap.xml
