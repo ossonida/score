@@ -258,7 +258,7 @@ test('tichu board shows big team totals, one row per player for calls and first 
  find('하늘 티츄').onclick();find('하늘 라지 티츄').onclick();assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuPick.calls)),{d1:'grand'},'one call per player');find('하늘 티츄').onclick();
  assert.equal(find('원투').disabled,true);find('하늘 1등').onclick();find('원투').onclick();assert.equal(find('A팀 카드 점수 5 높이기').disabled,true);assert.equal(cls('tichu-slider')[0].disabled,true);find('이번 판 기록').onclick();
  assert.deepEqual(teamTotals(),['160','340']);assert.deepEqual(totals(),['+160','+160','+340','+340']);
- const chips=cls('mission-chip').map(n=>n.children.map(c=>c.textContent).join(''));assert.deepEqual(chips,['1판 · A 160 : B 40 · 솔 티츄✓','2판 · A 0 : B 300 · 원투 · 하늘 티츄✓']);
+ const chips=cls('mission-chip').map(n=>n.children.map(c=>c.textContent).join(''));assert.deepEqual(chips,['1판 · A 160 : B 40 · 솔 티츄✓ +100','2판 · A 0 : B 300 · 원투 +200 · 하늘 티츄✓ +100'],'chips show what each call and 1-2 finish added');assert.ok(String(all().find(n=>String(n.className).includes('scoreless-result-card'))?.className).includes('tichu-card'),'compact tichu player cards');
  assert.equal(a.get('saveScorelessPlay').disabled,false);assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 2판');
  find('A팀 카드 점수 5 낮추기').onclick();assert.equal(entry.tichuPick.cards,45);
  find('마지막 판 되돌리기').onclick();assert.deepEqual(teamTotals(),['160','40']);

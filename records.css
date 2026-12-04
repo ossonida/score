@@ -700,3 +700,13 @@ dialog#turnTimerDialog[open]{display:flex;flex-direction:column}
 /* 기록 카드 플레이어 이름 수정 창: 이 경기의 내 플레이어 지정 */
 #recordEditDialog .record-assign-self{width:100%;min-height:44px;margin:4px 0 12px}
 #recordEditDialog .record-assign-self[hidden]{display:none}
+
+/* 티츄: 판 기록하기는 하단 메뉴 바로 위에 붙고(불투명), 아래 플레이어 카드는 낮게 줄인다(2026-12-05). */
+.tichu-controls .tichu-actions{position:sticky;z-index:6;bottom:calc(var(--bottom-nav-height) + env(safe-area-inset-bottom,0px) + 8px)}
+.tichu-controls .tichu-actions button{box-shadow:0 6px 18px #000a}
+.tichu-controls .tichu-actions .mission-success{min-height:60px;background:#10301f;border-color:#3dd68c99}
+.tichu-controls .tichu-actions .mission-success:disabled{opacity:1;background:#121a26;border-color:#2b3a4f;color:#7f90a6}
+.scoreless-board-mode .scoreless-result-card.tichu-card{min-height:0}
+.scoreless-board-mode .scoreless-result-card.tichu-card .scoreless-card-content{grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:8px 14px;gap:8px}
+.scoreless-board-mode .scoreless-result-card.tichu-card .name strong{font-size:17px}
+.scoreless-board-mode .scoreless-result-card.tichu-card .mighty-total{font-size:20px}

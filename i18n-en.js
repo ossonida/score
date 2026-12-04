@@ -1751,7 +1751,7 @@ function dictionary(){return /*<dict>*/{
 "4명이 필요합니다":"Needs 4 players",
 "판 기록하기":"Record round",
 "{0}판 · A {1} : B {2}":"Round {0} · A {1} : B {2}",
-"원투":"1-2 finish",
+"원투":"1-2 finish","원투 +200":"1-2 finish +200","{0} 티츄✓ {1}":"{0} Tichu ✓ {1}","{0} 티츄✗ {1}":"{0} Tichu ✗ {1}","{0} 라지✓ {1}":"{0} Grand ✓ {1}","{0} 라지✗ {1}":"{0} Grand ✗ {1}",
 "{0} 티츄✓":"{0} Tichu ✓",
 "{0} 티츄✗":"{0} Tichu ✗",
 "{0} 라지✓":"{0} Grand ✓",
