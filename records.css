@@ -701,8 +701,7 @@ dialog#turnTimerDialog[open]{display:flex;flex-direction:column}
 #recordEditDialog .record-assign-self{width:100%;min-height:44px;margin:4px 0 12px}
 #recordEditDialog .record-assign-self[hidden]{display:none}
 
-/* 티츄(2026-12-05): 판 기록하기는 하단 메뉴 위에 고정, 아래 카드는 팀 카드 2장 */
+/* 티츄(2026-12-05): 판 기록하기는 하단 메뉴 위에 고정, 이름은 눌러서 수정 */
 .tichu-controls .tichu-actions{position:sticky;z-index:6;bottom:calc(var(--bottom-nav-height) + env(safe-area-inset-bottom,0px) + 8px)}.tichu-actions button{box-shadow:0 6px 18px #000a}.tichu-actions .mission-success{min-height:60px;background:#10301f;border-color:#3dd68c99}.tichu-controls .tichu-actions .mission-success:disabled{opacity:1;background:#121a26;border-color:#2b3a4f;color:#7f90a6}
 .scoreless-board-mode .tichu-card.tichu-card{min-height:0}.scoreless-board-mode .tichu-card.tichu-card .scoreless-card-content{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;min-height:0;padding:8px 14px;gap:8px}.scoreless-board-mode .tichu-card.tichu-card .scoreless-card-actions{grid-column:auto;grid-row:auto;justify-self:end}.scoreless-board-mode .tichu-card .name strong{font-size:17px}.scoreless-board-mode .tichu-card .mighty-total{font-size:22px;color:inherit}
-.scoreless-board-mode .tichu-team-card.tichu-team-card{background:#111b29;color:#f6f7fb;border:1px solid #2b3a4f;border-left:4px solid var(--team,#5aa9ff)}.tichu-team-card.is-b{--team:#ffb454}.scoreless-board-mode .tichu-team-card.tichu-team-card .scoreless-card-content{padding:10px 14px}
-.tichu-team-card-name{display:grid;gap:4px;min-width:0;text-align:left}.tichu-team-card-label{font-size:12px;font-weight:800;color:var(--team,#5aa9ff)}.tichu-team-card-members{display:flex;flex-wrap:wrap;gap:2px 6px}.tichu-team-card-member{padding:0;border:0;background:none;color:inherit;font-size:17px;font-weight:600}.tichu-team-card-member+.tichu-team-card-member::before{content:'· ';color:#8fa6c3}
+.tichu-row .tichu-who{min-height:40px;border:0;background:none;text-align:left;cursor:pointer}
