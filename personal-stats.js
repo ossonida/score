@@ -1,4 +1,4 @@
-import {gameKey,winnerIds,recordMode,playerOutcome} from './records-core.js?v=395';
+import {gameKey,winnerIds,recordMode,playerOutcome,sameSide} from './records-core.js?v=396';
 export const nameKey=name=>String(name||'').trim().normalize('NFKC').toLocaleLowerCase();
 const numeric=value=>typeof value==='number'&&Number.isFinite(value);
 const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
@@ -49,7 +49,7 @@ export function personalGame(records,profile,rule){
  const sizes=new Map(),opponents=new Map();for(const entry of entries){const {play,person}=entry,size=play.players.length,row=sizes.get(size)||{size,count:0,known:0,wins:0,ranks:[]};row.count++;if(entry.rank)row.ranks.push(entry.rank.value);if(entry.known){row.known++;if(entry.won)row.wins++;}sizes.set(size,row);
   // A normalized name repeated in the same game cannot identify a unique opponent.
   const seen=new Map();for(const p of play.players)seen.set(nameKey(p.name),(seen.get(nameKey(p.name))||0)+1);
-  for(const opponent of play.players){const key=nameKey(opponent.name);if(active==='cooperative'||person.teamId&&person.teamId===opponent.teamId||opponent.anonymous===true||opponent.id===person.id||keys.has(key)||seen.get(key)!==1)continue;
+  for(const opponent of play.players){const key=nameKey(opponent.name);if(active==='cooperative'||sameSide(play,person,opponent)||opponent.anonymous===true||opponent.id===person.id||keys.has(key)||seen.get(key)!==1)continue;
    const row=opponents.get(key)||{key,name:opponent.name,count:0,ahead:0,behind:0,tied:0,compared:0};row.count++;
    if(active!=='cooperative'){let result=null;if(person.draw===true&&opponent.draw===true)result=0;else if(Number.isInteger(person.rank)&&Number.isInteger(opponent.rank)){result=person.rank===opponent.rank?0:person.rank<opponent.rank?1:-1;}else if(numeric(person.score)&&numeric(opponent.score))result=person.score===opponent.score?0:better(person.score,opponent.score,active)?1:-1;
     if(result!==null){row.compared++;row[result===0?'tied':result>0?'ahead':'behind']++;}

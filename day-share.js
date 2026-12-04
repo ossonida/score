@@ -1,8 +1,8 @@
-import {gameKey,winnerIds,coopKind,recordMode,scenarioAttempt} from './records-core.js?v=395';
-import {meIn,nameKey} from './personal-stats.js?v=310';
+import {gameKey,winnerIds,coopKind,recordMode,scenarioAttempt,scoreSides} from './records-core.js?v=396';
+import {meIn,nameKey} from './personal-stats.js?v=396';
 import {milestones,MILESTONES} from './stats-extras.js?v=326';
 import {stackText,shareLanguage,shareCopy,localizedGameName,shareCoverUrl,loadLargeCovers,formatShareDate,recentShareData,createRecentShareImage,missionDay,maskName,fillRound,loadImage,coopOutcome,coopDaySummary} from './stats-share.js?v=334';
-import {openShareDialog,recapCopy,line,pill,cover,shade,frame,box,card} from './recap-share.js?v=391';
+import {openShareDialog,recapCopy,line,pill,cover,shade,frame,box,card} from './recap-share.js?v=396';
 
 // 최근 기록 공유 캐러셀: 1장은 그날 전체(createRecentShareImage), 2장부터 그날 한 게임마다 한 장(표지 · 오늘/통산 판 수 · 방식별 차트 · 이야기 카드).
 // 다른 사람은 칭찬 자리에만, 공개용은 이름을 가리고, 우승자 표시를 끄면 승부·점수·승리 이야기는 뺀다. 이미지 글은 모두 한 줄.
@@ -95,7 +95,7 @@ export function gameStory(raw,date,key,profile,{locale,mask=true,winners=true,fu
   for(const play of plays){const entries=play.players.filter(person=>typeof person.score==='number'&&Number.isFinite(person.score)),scored=entries.filter(named);if(!entries.length||entries.length>1&&entries.every(person=>person.score===0))continue;const sorted=[...entries].sort((a,b)=>low?a.score-b.score:b.score-a.score),best=sorted[0].score,leaders=sorted.filter(person=>person.score===best),runner=sorted.find(person=>person.score!==best),names=leaders.filter(named).map(person=>who(play,person).name);
    if(bestAll===null||better(best,bestAll))bestAll=best;
    if(names.length){if(!top||better(best,top.score))top={score:best,names};else if(best===top.score)top.names=[...new Set([...top.names,...names])];}
-   if(leaders.length===1&&named(leaders[0])&&runner){const winner=leaders[0],gap=Math.abs(best-runner.score);if(!blow||gap>blow.gap)blow={gap,name:who(play,winner).name};if(gap<=3&&Math.max(Math.abs(best),Math.abs(runner.score))>=10&&(!close||gap<close.gap))close={gap,scores:[best,runner.score]};}
+   if(scoreSides(play).filter(person=>person.score===best).length===1&&leaders.every(named)&&runner){const gap=Math.abs(best-runner.score);if(!blow||gap>blow.gap)blow={gap,name:names.join(', ')};if(gap<=3&&Math.max(Math.abs(best),Math.abs(runner.score))>=10&&(!close||gap<close.gap))close={gap,scores:[best,runner.score]};}
    for(const person of scored){const p=who(play,person),row=todayBest.get(p.key);if(!row||better(person.score,row.score))todayBest.set(p.key,{...p,score:person.score});}}
   const pb=[...todayBest.values()].map(row=>{const prior=before.flatMap(play=>play.players.filter(person=>typeof person.score==='number'&&named(person)&&who(play,person).key===row.key).map(person=>person.score));return prior.length&&better(row.score,low?Math.min(...prior):Math.max(...prior))?{...row,prior:low?Math.min(...prior):Math.max(...prior)}:null;}).filter(Boolean).sort((a,b)=>(b.key==='\u0000self')-(a.key==='\u0000self'))[0];
   // 익명이 더 높은 점수를 냈으면 오늘 최고점은 쓰지 않는다. 오늘 최고점이 곧 개인 최고점 갱신(같은 사람·같은 점수)이면 개인 최고점 한 줄만 남긴다.

@@ -1,8 +1,8 @@
-import {gameKey,winnerIds} from './records-core.js?v=395';
+import {gameKey,winnerIds,scoreSides} from './records-core.js?v=396';
 import {isPro,markProLock} from './pro-access.js?v=339';
 import {openProSheet} from './pro-sheet.js?v=1';
 import {peopleLabel} from './people-filter.js?v=389';
-import {meIn,nameKey} from './personal-stats.js?v=310';
+import {meIn,nameKey} from './personal-stats.js?v=396';
 import {firstPlays,milestones,playDays} from './stats-extras.js?v=326';
 import {gameResolver} from './game-catalog.js?v=309';
 import {GAME_TIERS,readGameTiers} from './game-tiers.js?v=2';
@@ -62,9 +62,9 @@ export function recapData(records,model,profile,{locale,scope='public',category=
    const key=self?SELF:nameKey(name),row=people.get(key)||{key,name:shown(person,self),isSelf:self,plays:0,wins:0,known:0};row.plays++;if(known){row.known++;if(wins.has(person.id))row.wins++;}people.set(key,row);
    if(me&&!self&&known){const vs=versus.get(key)||{key,name:row.name,shared:0,mine:0,theirs:0,results:[]},mine=wins.has(me.id),theirs=wins.has(person.id);vs.shared++;if(mine&&!theirs)vs.mine++;if(theirs&&!mine)vs.theirs++;vs.results.push(mine&&!theirs?'w':theirs&&!mine?'l':'d');versus.set(key,vs);}
   }
-  const scored=play.players.filter(person=>person.anonymous!==true&&typeof person.score==='number'&&Number.isFinite(person.score));
+  const valid=person=>person.anonymous!==true&&typeof person.score==='number'&&Number.isFinite(person.score),scored=play.players.filter(valid),sides=scoreSides({...play,players:scored});
   if(play.rule!=='lowest')for(const person of scored){const key=gameKey(play.game),top=bestBy.get(key),mine=myBestBy.get(key);if(!chipsGame(play)&&(!top||person.score>top.score))bestBy.set(key,{score:person.score,play,who:shown(person,me?.id===person.id)});if(me?.id===person.id&&(!mine||person.score>mine.score))myBestBy.set(key,{score:person.score,play});}
-  if(scored.length>=2&&!chipsGame(play)&&!play.players.some(person=>person.teamId)){const sorted=[...scored].sort((a,b)=>play.rule==='lowest'?a.score-b.score:b.score-a.score),gap=Math.abs(sorted[0].score-sorted[1].score),scale=Math.max(Math.abs(sorted[0].score),Math.abs(sorted[1].score)),big=scale>=10,ratio=big?gap/scale:0;if(gap>0&&big&&(!close||ratio<=close.ratio))close={gap,ratio,play,scores:[sorted[0].score,sorted[1].score]};if(gap>=10&&(!blow||ratio>blow.ratio))blow={gap,ratio,play,who:shown(sorted[0],me?.id===sorted[0].id)};}
+  if(sides.length>=2&&!chipsGame(play)&&!play.players.some(person=>person.teamId)){const sorted=[...sides].sort((a,b)=>play.rule==='lowest'?a.score-b.score:b.score-a.score),gap=Math.abs(sorted[0].score-sorted[1].score),scale=Math.max(Math.abs(sorted[0].score),Math.abs(sorted[1].score)),big=scale>=10,ratio=big?gap/scale:0;if(gap>0&&big&&(!close||ratio<=close.ratio))close={gap,ratio,play,scores:[sorted[0].score,sorted[1].score]};if(gap>=10&&(!blow||ratio>blow.ratio))blow={gap,ratio,play,who:shown(sorted[0],me?.id===sorted[0].id)};}
   const table=play.players.length;if(table>=5&&(!crowd||table>crowd.count))crowd={count:table,play};
  }
  // 나와 함께한 판 수: 협력 게임·결과를 안 적은 판까지 모두 센다(상대 전적 versus는 결과 있는 경쟁 판만).

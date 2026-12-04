@@ -1,13 +1,13 @@
-import {gameKey,winnerIds,missionSummary,coopKind,scenarioAttempt} from './records-core.js?v=395';
+import {gameKey,winnerIds,missionSummary,coopKind,scenarioAttempt} from './records-core.js?v=396';
 import {metadata,bggId,gameNames} from './bgg-metadata.js?v=309';
 import {scoreGameType,scoreGames} from './score-games.js?v=168';
 import {missionCleared,missionName,missionRange} from './mission-names.js?v=5';
 import {gameImageUrl,safeGameImage,coverCrop} from './game-artwork.js?v=312';
 import {attendanceCount,latestPlayDate,fixedTypes,strategyEvenCoop,fixedGameId} from './stats-overview.js?v=326';
-import {nameKey} from './personal-stats.js?v=310';
+import {nameKey} from './personal-stats.js?v=396';
 import {bggSearchUrl} from './firebase-config.js?v=64';
 import {starterGames,koreanGameName} from './game-catalog.js?v=309';
-import {summarizeStats} from './stats-insights.js?v=309';
+import {summarizeStats} from './stats-insights.js?v=396';
 import {firstPlays,placeCounts,milestones} from './stats-extras.js?v=326';
 
 const WIDTH=1080,HEIGHT=1350,MAX_COVERS=6,SIDE_COVERS=12,CLOSE_GAP=3;

@@ -1,7 +1,7 @@
 import {cloudConfigured,connectCloud} from './cloud-records.js?v=332';
 import {createAnalyticsGate,isTestEnvironment} from './analytics-policy.js?v=156';
 import {analyticsMode,analyticsUserProperties,armUntilTaskEnd,createFeatureAnalytics} from './analytics-events.js?v=339';
-import {recordMode} from './records-core.js?v=395';
+import {recordMode} from './records-core.js?v=396';
 // Keep the site's existing GA property; never pass email, email hashes or Firebase UID to GA.
 const measurementId='G-145GFM02GZ',disableKey='ga-disable-'+measurementId;
 // 전용 속성(Score Counter)과 기존 공용 속성에 함께 보낸다. 끄기는 두 ID 모두에 적용한다.

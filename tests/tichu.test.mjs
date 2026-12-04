@@ -32,3 +32,14 @@ test('tichu records keep teams and rounds on highest-score plays and reject malf
  assert.equal(validTichuRounds([{...rounds[0],extra:1}]),false);
  assert.equal(validTichuRounds([{first:'',oneTwo:false,cards:50,calls:{},points:{a:50}}]),true,'first out is optional without calls');
 });
+
+test('tichu partners are one side: score gaps compare teams and rivals skip the partner',async()=>{
+ const {sameSide,scoreSides}=await import('../records-core.js');const {recentHighlights,rivalStats}=await import('../social-insights.js');const {summarizeStats}=await import('../stats-insights.js');
+ const players=[{id:'a',name:'나',score:320,isSelf:true},{id:'b',name:'하늘',score:300},{id:'c',name:'소담',score:320},{id:'d',name:'누리',score:300}];
+ const play={id:'t1',date:'2026-12-04',createdAt:'2026-12-04T12:00:00Z',game:{name:'Tichu',bggId:'215'},rule:'highest',players,tichuTeams:teams,tichuRounds:[round('a',false,60,{})]};
+ assert.equal(sameSide(play,players[0],players[2]),true);assert.equal(sameSide(play,players[0],players[1]),false);assert.equal(sameSide({players},players[0],players[2]),false,'plain score records have no sides');
+ assert.deepEqual(scoreSides(play).map(p=>p.id),['a','b']);
+ assert.deepEqual(recentHighlights([play],null).closest.map(x=>x.gap),[20],'gap is between teams, not 0 between partners');
+ assert.equal(summarizeStats([play],'2026-12-04').closest.gap,20);
+ assert.deepEqual(rivalStats([play],null).map(r=>r.name).sort(),['누리','하늘'],'the partner is not a rival');
+});

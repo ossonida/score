@@ -257,7 +257,11 @@ test('tichu board splits four players into two teams, scores calls, first out, 1
  tap(0,'하늘');tap(1,'하늘');assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuPick.calls)),{d1:'grand'},'one call per player');tap(0,'하늘');assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuPick.calls)),{d1:'tichu'});
  tap(2,'하늘');all().find(n=>n.textContent==='원투 200 : 0').onclick();assert.equal(find('A팀 카드 점수 5 높이기').disabled,true);find('이번 판 기록').onclick();
  assert.deepEqual(totals(),['+160','+160','+340','+340']);
- const chips=all().filter(n=>String(n.className).split(' ').includes('mission-chip')).map(n=>n.textContent);assert.deepEqual(chips,['1판 · A 160 : B 40 · 솔 티츄✓','2판 · A 0 : B 300 · 원투 · 하늘 티츄✓']);
+ const chips=all().filter(n=>String(n.className).split(' ').includes('mission-chip')).map(n=>n.children.map(c=>c.textContent).join(''));assert.deepEqual(chips,['1판 · A 160 : B 40 · 솔 티츄✓','2판 · A 0 : B 300 · 원투 · 하늘 티츄✓']);
  assert.equal(a.get('saveScorelessPlay').disabled,false);assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 2판');
  find('마지막 판 되돌리기').onclick();assert.deepEqual(totals(),['+160','+160','+40','+40']);
+ a.context.players.splice(3,1);a.context.render();assert.equal(a.get('saveScorelessPlay').disabled,true,'saving needs four players');assert.equal(a.get('saveScorelessPlay').textContent,'4명이 필요합니다');assert.equal(find('이번 판 기록').disabled,true);
+ a.context.players.push({id:'e1',name:'초롱',color:'#45d9a0',score:null});a.context.render();assert.deepEqual(totals(),['+160','+160','+40','+40'],'a substitute takes over the team score');assert.deepEqual(tags(),['A팀','A팀','B팀','B팀']);assert.equal(a.get('saveScorelessPlay').disabled,false);
+ const saved=JSON.parse(JSON.stringify(entry.tichuRounds));assert.ok(Object.keys(saved[0].points).includes('d1'));assert.equal(a.context.validTichuRounds(saved,['a1','a2','b1','e1']).length,1,'restoring keeps rounds that include a removed player');
+ assert.equal(a.context.validMightyRounds([{lead:'gone',friend:'',bid:13,trump:'S',result:'success',points:{gone:4,a1:-1}}],['a1']).length,1,'mighty restore keeps them too');
 });

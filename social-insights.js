@@ -1,12 +1,12 @@
-import {gameKey,winnerIds,recordMode,playerOutcome} from './records-core.js?v=395';
-import {meIn,nameKey,personalRecordIds} from './personal-stats.js?v=310';
+import {gameKey,winnerIds,recordMode,playerOutcome,sameSide,scoreSides} from './records-core.js?v=396';
+import {meIn,nameKey,personalRecordIds} from './personal-stats.js?v=396';
 import {latestPlayDate} from './stats-overview.js?v=326';
 const scored=p=>typeof p.score==='number'&&Number.isFinite(p.score);
 export function recentHighlights(records,profile){
  const day=latestPlayDate(records),recent=records.filter(p=>p.date===day),bests=personalRecordIds(records,profile);
  const winners=recent.filter(p=>p.rule!=='cooperative').map(play=>({play,players:play.players.filter(p=>winnerIds(play).includes(p.id))})).filter(x=>x.players.length);
- const close=recent.filter(p=>['highest','lowest'].includes(recordMode(p))&&p.players.length>1&&p.players.every(scored)).flatMap(play=>{
-  const sorted=[...play.players].sort((a,b)=>play.rule==='lowest'?a.score-b.score:b.score-a.score),wins=winnerIds(play);
+ const close=recent.filter(p=>['highest','lowest'].includes(recordMode(p))&&scoreSides(p).length>1&&p.players.every(scored)).flatMap(play=>{
+  const sorted=[...scoreSides(play)].sort((a,b)=>play.rule==='lowest'?a.score-b.score:b.score-a.score),wins=winnerIds(play);
   if(!wins.length||!wins.includes(sorted[0].id)||wins.some(id=>play.players.find(p=>p.id===id).score!==sorted[0].score))return [];
   return [{play,gap:Math.abs(sorted[0].score-sorted[1].score)}];
  }).sort((a,b)=>a.gap-b.gap);
@@ -16,7 +16,7 @@ export function recentHighlights(records,profile){
 const anonymousKey=key=>/^(?:익명(?:의)?플레이어|익명|anonymous(?:player)?|unknownplayer)(?:[0-9]+|\([0-9]+\))?$/.test(key.replace(/\s+/g,''));
 const newestFirst=(a,b)=>b.play.date.localeCompare(a.play.date)||String(b.play.createdAt||'').localeCompare(String(a.play.createdAt||''));
 // 한 기록에서 나와 비교할 이름 있는 상대(같은 팀·익명·나·이름이 겹치는 사람 제외)를 [이름 키, 플레이어]로 돌려준다.
-function namedOpponents(play,me,profile,sameTeam=false){const seen=new Set(),own=[profile?.primary,...(profile?.aliases||[])],out=[];for(const opponent of play.players){const key=nameKey(opponent.name);if(!sameTeam&&me.teamId&&me.teamId===opponent.teamId||opponent.id===me.id||opponent.anonymous||!key||anonymousKey(key)||key===nameKey(me.name)||own.includes(key)||play.players.filter(p=>nameKey(p.name)===key).length!==1||seen.has(key))continue;seen.add(key);out.push([key,opponent]);}return out;}
+function namedOpponents(play,me,profile,sameTeam=false){const seen=new Set(),own=[profile?.primary,...(profile?.aliases||[])],out=[];for(const opponent of play.players){const key=nameKey(opponent.name);if(!sameTeam&&sameSide(play,me,opponent)||opponent.id===me.id||opponent.anonymous||!key||anonymousKey(key)||key===nameKey(me.name)||own.includes(key)||play.players.filter(p=>nameKey(p.name)===key).length!==1||seen.has(key))continue;seen.add(key);out.push([key,opponent]);}return out;}
 function compare(play,me,opponent){
  const ranked=Number.isFinite(me.rank)&&me.rank>0&&Number.isFinite(opponent.rank)&&opponent.rank>0,ownResult=playerOutcome(play,me),otherResult=playerOutcome(play,opponent);
  const delta=recordMode(play)==='team'||recordMode(play)==='win'?ownResult==='draw'&&otherResult==='draw'?0:ownResult==='win'&&otherResult==='loss'?1:ownResult==='loss'&&otherResult==='win'?-1:null:ranked?opponent.rank-me.rank:scored(me)&&scored(opponent)?(play.rule==='lowest'?opponent.score-me.score:me.score-opponent.score):null;

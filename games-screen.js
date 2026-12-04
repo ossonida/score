@@ -1,8 +1,8 @@
-import './records.js?v=395';
+import './records.js?v=396';
 import {searchLocalGames,gameResolver,searchableGameGroups,normalizeGameQuery} from './game-catalog.js?v=309';
 import {hasHangul,readGameAliases,rememberGameAlias,withAliasMatches} from './game-aliases.js?v=309';
 import {scoreGame} from './score-games.js?v=168';
-import {gameKey} from './records-core.js?v=395';
+import {gameKey} from './records-core.js?v=396';
 import {readGameLibrary,libraryGames,addLibraryGame,removeLibraryGame,gameCollectionView,LIBRARY_LISTS,libraryDeleteBlock} from './game-library.js?v=352';
 import {renderGameArtwork,gameImageUrl,coverCrop} from './game-artwork.js?v=312';
 import {idToken} from './cloud-records.js?v=332';

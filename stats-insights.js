@@ -1,4 +1,4 @@
-import {gameKey,winnerIds} from './records-core.js?v=395';
+import {gameKey,winnerIds,scoreSides} from './records-core.js?v=396';
 const identity=name=>name.trim().normalize('NFKC').toLocaleLowerCase();
 const scored=p=>p.players.length>=2&&p.players.every(x=>typeof x.score==='number'&&Number.isFinite(x.score));
 export function summarizeStats(records,today){
@@ -8,9 +8,9 @@ export function summarizeStats(records,today){
  const wins=new Map();for(const p of dayPlays)for(const person of p.players.filter(x=>x.anonymous!==true&&winnerIds(p).includes(x.id))){const key=identity(person.name);const row=wins.get(key)||{name:person.name,wins:0};row.wins++;wins.set(key,row);}
  const leaders=[...wins.values()].sort((a,b)=>b.wins-a.wins||a.name.localeCompare(b.name)).slice(0,3);
  const closeGames=dayPlays.filter(p=>p.rule!=='cooperative'&&scored(p)).flatMap(play=>{
-  const sorted=[...play.players].sort((a,b)=>play.rule==='lowest'?a.score-b.score:b.score-a.score),winner=winnerIds(play);
+  const sorted=[...scoreSides(play)].sort((a,b)=>play.rule==='lowest'?a.score-b.score:b.score-a.score),winner=winnerIds(play);if(sorted.length<2)return [];
   // Imported manual winners must agree with score order before describing a 1st/2nd score gap.
-  if(!winner.includes(sorted[0].id)||winner.some(id=>!sorted.filter(x=>x.score===sorted[0].score).some(x=>x.id===id)))return [];
+  if(!winner.includes(sorted[0].id)||winner.some(id=>!play.players.filter(x=>x.score===sorted[0].score).some(x=>x.id===id)))return [];
   const gap=Math.abs(sorted[0].score-sorted[1].score);return [{play,first:sorted[0],second:sorted[1],gap}];
  }).sort((a,b)=>a.gap-b.gap||b.play.createdAt.localeCompare(a.play.createdAt));
  const bests=new Map(),previousDays=new Map();for(const play of ordered){if(play.rule==='cooperative')continue;for(const person of play.players){if(person.anonymous===true||typeof person.score!=='number')continue;const key=JSON.stringify([gameKey(play.game),play.rule,identity(person.name)]),old=bests.get(key);if(!old||(play.rule==='lowest'?person.score<old.score:person.score>old.score))bests.set(key,{key,play,name:person.name,score:person.score});

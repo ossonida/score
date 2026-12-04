@@ -1749,6 +1749,13 @@ function dictionary(){return /*<dict>*/{
 "A팀 {0} · B팀 {1}":"Team A {0} · Team B {1}",
 "선언·원투가 있으면 1등을 고르세요":"Pick first out when there is a call or 1-2 finish",
 "4명이 필요합니다":"Needs 4 players",
+"판 기록하기":"Record round",
+"{0}판 · A {1} : B {2}":"Round {0} · A {1} : B {2}",
+"원투":"1-2 finish",
+"{0} 티츄✓":"{0} Tichu ✓",
+"{0} 티츄✗":"{0} Tichu ✗",
+"{0} 라지✓":"{0} Grand ✓",
+"{0} 라지✗":"{0} Grand ✗",
 "시간이 종료되었습니다":"Time's up"
 }/*</dict>*/;}
 })(typeof window!=='undefined'?window:globalThis);

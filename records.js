@@ -1,5 +1,5 @@
 import {renderRecordParticipants,renderModeStats,renderTurnTimerSummary} from './record-view.js?v=309';
-import {recordMode,modeLabels} from './records-core.js?v=395';
+import {recordMode,modeLabels} from './records-core.js?v=396';
 import {missionName} from './mission-names.js?v=5';
 import {readGameLibrary,removeLibraryGame,gameCollectionView,libraryDeleteBlock} from './game-library.js?v=352';
 import {enhanceGamePicker} from './game-picker.js?v=309';
@@ -7,13 +7,13 @@ import {editRecordedPlayer,removeRecordedPlayer,setRecordExpansions} from './rec
 import {createExpansionPicker,expansionChoices,expansionLabel,lastExpansions} from './expansion-picker.js?v=309';
 import {enrichGames} from './bgg-details-client.js?v=312';
 import {renderOverview,renderStatsSample,renderGameLeaderboard,renderGameOpponents,renderPeriodOpponents,renderPersonView,renderGameExpansions,withParticle} from './overview-dashboard.js?v=391';
-import {personStats} from './social-insights.js?v=326';
+import {personStats} from './social-insights.js?v=396';
 import {countSessions,isPartyPlay} from './stats-extras.js?v=326';
 import {setProAccount,applyCloudPro,isPro,markProLock} from './pro-access.js?v=339';
 import {openPeopleFilter,peopleLabel} from './people-filter.js?v=389';
 import {openProSheet} from './pro-sheet.js?v=1';
 import {renderStoryStats} from './story-stats.js?v=309';
-import {recapData,createRecapSet} from './recap-share.js?v=391';
+import {recapData,createRecapSet} from './recap-share.js?v=396';
 import {readPlacePrefs,placeSuggestions} from './places.js?v=8';
 import {renderGameTitle} from './personal-dashboard.js?v=351';
 import {collectionMenu,tierPicker} from './collection-menu.js?v=7';
@@ -22,7 +22,7 @@ import {restorablePlay} from './bgg-restore.js?v=1';
 import {latestPlayDate} from './stats-overview.js?v=326';
 import {gameImageUrl,renderGameArtwork,rememberGameImages} from './game-artwork.js?v=312';
 import {isAutomatic,savingPlayers,withSelf,selectedSelf,rememberIdentity,savedPlayerChoices} from './player-memory.js?v=309';
-import {readIdentity,meIn,personalRecordIds,hasPendingIdentity,syncIdentity,nameKey} from './personal-stats.js?v=310';
+import {readIdentity,meIn,personalRecordIds,hasPendingIdentity,syncIdentity,nameKey} from './personal-stats.js?v=396';
 import {renderStatsDashboard} from './stats-dashboard.js?v=351';
 import {customPeriod,periodForPreset,periodForStep,recordsInPeriod} from './period-stats.js?v=391';
 import {renderPeriodDashboard} from './period-dashboard.js?v=391';
@@ -33,7 +33,7 @@ import {isScoreGame,scoreGame,scoreGameType,scoreGames} from './score-games.js?v
 // 영어 화면: 기본 목록의 한글 별칭과 Score 자체 게임 이름을 영어 이름으로 보이게 번역 사전에 더한다.
 if(window.ScoreI18n?.addNames)window.ScoreI18n.addNames([...starterGames.flatMap(g=>g.aliases.map(alias=>[alias,g.name])),...scoreGames.flatMap(g=>{const en=g.aliases.find(alias=>!/[가-힣]/.test(alias));return en?[g.name,...g.aliases].map(name=>[name,en]):[];})]);
 import {metadata,domainLabels,gameNames} from './bgg-metadata.js?v=309';
-import {createPlay,isPlay,gameKey,winnerIds,gameStats,normalizePlay,validMissionAttempts,missionSummary,coopKind as playCoopKind,coopKindLabels,difficultyOptions,scenarioAttempt,validScenario,validScenarioLevel} from './records-core.js?v=395';
+import {createPlay,isPlay,gameKey,winnerIds,gameStats,normalizePlay,validMissionAttempts,missionSummary,coopKind as playCoopKind,coopKindLabels,difficultyOptions,scenarioAttempt,validScenario,validScenarioLevel} from './records-core.js?v=396';
 import * as cloudApi from './cloud-records.js?v=332';
 import {readStoredJson,writeStoredJson} from './stored-json.js?v=171';
 import {cloudConfigured,connectCloud,login,logout,loadCloud,saveCloud,deleteCloud,idToken,loadCloudIdentity,loadCloudPro,saveCloudIdentity,rememberedUid,rememberUid,rememberedLabel,mobileDevice} from './cloud-records.js?v=332';
@@ -318,8 +318,8 @@ function validScorelessRanks(players){if(players.some(person=>!Number.isSafeInte
 function validTeamResults(players){const teams=[...new Map(players.filter(person=>/^team-[1-4]$/.test(person.teamId||'')&&typeof person.teamName==='string'&&person.teamName.trim()).map(person=>[person.teamId,person.teamName.trim()])).entries()];if(teams.length<2||teams.length>4||players.some(person=>typeof person.teamName!=='string'||!teams.some(([id,name])=>id===person.teamId&&name===person.teamName.trim())))return false;return teams.every(([id])=>{const members=players.filter(person=>person.teamId===id);if(!members.length||members.some(person=>typeof person.winner!=='boolean'&&person.draw!==true))return false;const first=members[0];return members.every(person=>person.draw===first.draw&&person.winner===first.winner);});}
 // 추리 기록: 범인(team-1)과 추리한 사람이 1명 이상, 추리한 사람 모두 추리 결과, 모두 승패가 정해짐.
 function validMysteryResults(players){const culprits=players.filter(person=>person.teamId==='team-1'),others=players.filter(person=>person.teamId!=='team-1');return culprits.length>0&&others.length>0&&others.every(person=>['right','wrong','pass'].includes(person.guess))&&players.every(person=>typeof person.winner==='boolean');}
-function completeScorelessEntry(entry){if(entry?.mode==='coop'&&Array.isArray(entry.missionAttempts))return entry.players.length>0&&validMissionAttempts(entry.missionAttempts)&&entry.cooperativeResult===missionSummary(entry.missionAttempts).result&&entry.sharedScore===undefined;if(entry?.mode==='coop')return entry.players.length>0&&(entry.coopKind!=='difficulty'||typeof entry.difficulty==='string'&&entry.difficulty.length>0)&&(entry.coopKind!=='campaign'||validScenario(entry.scenario))&&['success','failure'].includes(entry.cooperativeResult)&&(entry.sharedScore===undefined||Number.isFinite(entry.sharedScore)&&Math.abs(entry.sharedScore)<=Number.MAX_SAFE_INTEGER);return entry?.mode==='win'?entry.players.every(person=>typeof person.winner==='boolean'||person.draw===true):entry?.mode==='team'?(entry.mystery?validMysteryResults(entry.players):validTeamResults(entry.players)):entry?.mode==='rank'&&validScorelessRanks(entry.players);}
-function scorelessResultPlayers(){checkScorelessContext();const entry=api.getResultEntry?.();if(!entry||entry.mode!==scorelessMode)throw Error('결과 기록 화면을 다시 시작해주세요.');if(scorelessMode==='coop'&&!completeScorelessEntry(entry))throw Error(Array.isArray(entry.missionAttempts)?'미션 결과를 한 번 이상 기록해주세요.':entry.coopKind==='difficulty'?'난이도와 협력 결과를 선택해주세요.':'협력 결과와 공동 점수를 확인해주세요.');if(scorelessMode==='mighty'&&!entry.mightyRounds?.length||scorelessMode==='tichu'&&!entry.tichuRounds?.length)throw Error('판 결과를 한 번 이상 기록해주세요.');const selfId=selectedSelf(entry.players,key()),players=savingPlayers(entry.players.map(person=>({...person,score:scorelessMode==='mighty'||scorelessMode==='tichu'?person.score:null})),selfId);if(scorelessMode==='win'&&players.some(person=>typeof person.winner!=='boolean'&&person.draw!==true))throw Error('모든 플레이어의 승리·무승부·패배를 선택해주세요.');if(scorelessMode==='team'&&!entry.mystery&&!validTeamResults(players))throw Error('모든 팀의 구성과 승리·무승부·패배를 확인해주세요.');if(scorelessMode==='team'&&entry.mystery&&!validMysteryResults(players))throw Error('범인·추리 결과·사건 결과를 확인해주세요.');if(scorelessMode==='rank'&&!validScorelessRanks(players))throw Error('모든 플레이어의 순위를 1위부터 빠짐없이 선택해주세요.');
+function completeScorelessEntry(entry){if(entry?.mode==='coop'&&Array.isArray(entry.missionAttempts))return entry.players.length>0&&validMissionAttempts(entry.missionAttempts)&&entry.cooperativeResult===missionSummary(entry.missionAttempts).result&&entry.sharedScore===undefined;if(entry?.mode==='coop')return entry.players.length>0&&(entry.coopKind!=='difficulty'||typeof entry.difficulty==='string'&&entry.difficulty.length>0)&&(entry.coopKind!=='campaign'||validScenario(entry.scenario))&&['success','failure'].includes(entry.cooperativeResult)&&(entry.sharedScore===undefined||Number.isFinite(entry.sharedScore)&&Math.abs(entry.sharedScore)<=Number.MAX_SAFE_INTEGER);if(entry?.mode==='mighty')return entry.mightyRounds?.length>0;if(entry?.mode==='tichu')return entry.tichuRounds?.length>0&&entry.players.length===4;return entry?.mode==='win'?entry.players.every(person=>typeof person.winner==='boolean'||person.draw===true):entry?.mode==='team'?(entry.mystery?validMysteryResults(entry.players):validTeamResults(entry.players)):entry?.mode==='rank'&&validScorelessRanks(entry.players);}
+function scorelessResultPlayers(){checkScorelessContext();const entry=api.getResultEntry?.();if(!entry||entry.mode!==scorelessMode)throw Error('결과 기록 화면을 다시 시작해주세요.');if(scorelessMode==='coop'&&!completeScorelessEntry(entry))throw Error(Array.isArray(entry.missionAttempts)?'미션 결과를 한 번 이상 기록해주세요.':entry.coopKind==='difficulty'?'난이도와 협력 결과를 선택해주세요.':'협력 결과와 공동 점수를 확인해주세요.');if(scorelessMode==='mighty'&&!entry.mightyRounds?.length||scorelessMode==='tichu'&&!entry.tichuRounds?.length)throw Error('판 결과를 한 번 이상 기록해주세요.');if(scorelessMode==='tichu'&&entry.players.length!==4)throw Error('티츄는 4명일 때 기록할 수 있습니다.');const selfId=selectedSelf(entry.players,key()),players=savingPlayers(entry.players.map(person=>({...person,score:scorelessMode==='mighty'||scorelessMode==='tichu'?person.score:null})),selfId);if(scorelessMode==='win'&&players.some(person=>typeof person.winner!=='boolean'&&person.draw!==true))throw Error('모든 플레이어의 승리·무승부·패배를 선택해주세요.');if(scorelessMode==='team'&&!entry.mystery&&!validTeamResults(players))throw Error('모든 팀의 구성과 승리·무승부·패배를 확인해주세요.');if(scorelessMode==='team'&&entry.mystery&&!validMysteryResults(players))throw Error('범인·추리 결과·사건 결과를 확인해주세요.');if(scorelessMode==='rank'&&!validScorelessRanks(players))throw Error('모든 플레이어의 순위를 1위부터 빠짐없이 선택해주세요.');
  // 추리 기록은 팀 정보 대신 범인(culprit)·추리 결과(guess)로 저장한다.
  if(scorelessMode==='team'&&entry.mystery){return players.map(({teamId,teamName,draw,guess,...person})=>teamId==='team-1'?{...person,culprit:true,winner:person.winner===true}:{...person,guess,winner:person.winner===true});}
  return players;}
