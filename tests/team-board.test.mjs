@@ -248,7 +248,7 @@ test('tichu board shows big team totals, one row per player for calls and first 
  const find=label=>all().find(n=>n.attributes?.['aria-label']===label),cls=c=>all().filter(n=>String(n.className).split(' ').includes(c));
  const teamTotals=()=>cls('tichu-team-total').map(n=>n.textContent),totals=()=>all().filter(n=>n.className==='mighty-total').map(n=>n.textContent),titles=()=>cls('tichu-team-title').map(n=>n.children.map(c=>c.textContent).join(' ')),cards=()=>all().filter(n=>String(n.className).includes('scoreless-result-card')),entry=a.context.resultEntry;
  assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuTeams)),[['a1','b1'],['a2','d1']],'default seats 1·3 vs 2·4');assert.deepEqual(titles(),['A팀 솔 · 누리','B팀 겨울 · 하늘']);assert.deepEqual(teamTotals(),['0','0']);assert.equal(cards().length,0,'team scores live only in the top scoreboard, no duplicate cards');
- assert.equal(a.get('saveScorelessPlay').disabled,true);assert.equal(a.get('scorelessBoardMode').textContent,'티츄 기록 · 1판째');assert.equal(find('이번 판 기록').disabled,false,'a plain round needs no first out');
+ assert.equal(a.get('saveScorelessPlay').disabled,true);assert.equal(a.get('scorelessBoardMode').textContent,'티츄 기록');assert.equal(find('이번 판 기록').disabled,false,'a plain round needs no first out');
  cls('mighty-chips')[0].children.find(b=>b.textContent==='겨울').onclick();assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuTeams)),[['a1','a2'],['b1','d1']],'partner pick before the first round');
  assert.deepEqual(cls('tichu-who').map(n=>n.children[1].textContent),['솔','겨울','누리','하늘'],'rows are grouped by team');
  find('솔 티츄').onclick();assert.equal(find('이번 판 기록').disabled,true,'a call needs first out');find('솔 1등').onclick();
