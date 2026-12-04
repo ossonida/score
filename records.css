@@ -317,7 +317,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{min-width:0}main{m
 .mighty-recent .game-score-row strong.is-minus{color:#ff8a8a}
 .mission-chip.tichu-chip{color:#c7d9ee}
 .tichu-controls{--tichu-a:#5aa9ff;--tichu-b:#ffb454}
-.tichu-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.tichu-head strong{font-size:16px;color:#f6f7fb}.tichu-head span{font-size:12px;color:#8fa6c3;text-align:right}
+.tichu-head{display:flex}.tichu-head span{font-size:13px;color:#a9bdd7}
 .tichu-scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tichu-team{display:grid;gap:2px;min-width:0;padding:10px 12px 10px;border:1px solid #2b3f5a;border-top:3px solid var(--tichu-a);border-radius:12px;background:#111d2e}
 .tichu-team+.tichu-team{border-top-color:var(--tichu-b)}.tichu-team.is-leading{border-color:#3b5f8c;background:#15253a}.tichu-team+.tichu-team.is-leading{border-top-color:var(--tichu-b)}.tichu-team.is-leading:first-child{border-top-color:var(--tichu-a)}
@@ -328,13 +328,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{min-width:0}main{m
 .tichu-warning{margin:0;font-size:13px;color:#ffcf6b}
 .tichu-table{display:grid;gap:6px}
 .tichu-row{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 58px;align-items:center;gap:6px}
-.tichu-row.is-a{border-left:3px solid var(--tichu-a);padding-left:8px}.tichu-row.is-b{border-left:3px solid var(--tichu-b);padding-left:8px}.tichu-row.is-a+.tichu-row.is-b{margin-top:6px}
+.tichu-row.is-a,.tichu-row.is-b{padding:3px 0 3px 8px;border-left:3px solid var(--tichu-a);border-radius:0 12px 12px 0;background:linear-gradient(90deg,#5aa9ff1f,#0000 75%)}.tichu-row.is-b{border-left-color:var(--tichu-b);background:linear-gradient(90deg,#ffb4541f,#0000 75%)}.tichu-row.is-a+.tichu-row.is-b{margin-top:14px}
 .tichu-columns{padding-left:11px}.tichu-columns span{font-size:11px;white-space:nowrap;letter-spacing:-.2px;color:#8fa6c3;text-align:center}.tichu-columns span:first-child{text-align:left}
 .tichu-who{display:flex;align-items:center;gap:8px;min-width:0}.tichu-who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600;color:#e6edf7}.tichu-dot{flex:none;width:10px;height:10px;border-radius:50%}
 .tichu-row button{min-height:40px;padding:0;border:1px solid #365070;border-radius:10px;background:#15253a;color:#c7d9ee;font-size:13px;font-weight:600}
 .tichu-row .tichu-call[aria-pressed="true"]{border-color:#7fb2ff;background:#2f7df6;color:#fff;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff40}
 .tichu-row .tichu-first[aria-pressed="true"]{border-color:#7ee8b2;background:#2fbf7a;color:#04210f;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff40}
-.tichu-onetwo{min-height:42px;border:1px solid #365070;border-radius:10px;background:#15253a;color:#c7d9ee;font-size:13px;font-weight:600}.tichu-onetwo[aria-pressed="true"]{border-color:#7ee8b2;background:#2fbf7a;color:#04210f;font-weight:800}.tichu-onetwo:disabled{opacity:.5}
+.tichu-onetwo{min-height:42px;border:1px solid #365070;border-radius:10px;background:#15253a;color:#c7d9ee;font-size:13px;font-weight:600}.tichu-onetwo[aria-pressed="true"]{border-color:#7ee8b2;background:#2fbf7a;color:#04210f;font-weight:800}
 .tichu-cards{display:grid;gap:8px;padding:10px 12px;border:1px solid #2b3f5a;border-radius:12px;background:#111d2e}.tichu-cards.is-off{opacity:.55}
 .tichu-cards-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.tichu-cards-head span{font-size:13px;color:#e6edf7;font-weight:600}.tichu-cards-head small,.tichu-cards-note{font-size:11px;color:#8fa6c3}
 .tichu-split{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px}
@@ -701,12 +701,8 @@ dialog#turnTimerDialog[open]{display:flex;flex-direction:column}
 #recordEditDialog .record-assign-self{width:100%;min-height:44px;margin:4px 0 12px}
 #recordEditDialog .record-assign-self[hidden]{display:none}
 
-/* 티츄: 판 기록하기는 하단 메뉴 바로 위에 붙고(불투명), 아래 플레이어 카드는 낮게 줄인다(2026-12-05). */
-.tichu-controls .tichu-actions{position:sticky;z-index:6;bottom:calc(var(--bottom-nav-height) + env(safe-area-inset-bottom,0px) + 8px)}
-.tichu-controls .tichu-actions button{box-shadow:0 6px 18px #000a}
-.tichu-controls .tichu-actions .mission-success{min-height:60px;background:#10301f;border-color:#3dd68c99}
-.tichu-controls .tichu-actions .mission-success:disabled{opacity:1;background:#121a26;border-color:#2b3a4f;color:#7f90a6}
-.scoreless-board-mode .scoreless-result-card.tichu-card{min-height:0}
-.scoreless-board-mode .scoreless-result-card.tichu-card .scoreless-card-content{grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:8px 14px;gap:8px}
-.scoreless-board-mode .scoreless-result-card.tichu-card .name strong{font-size:17px}
-.scoreless-board-mode .scoreless-result-card.tichu-card .mighty-total{font-size:20px}
+/* 티츄(2026-12-05): 판 기록하기는 하단 메뉴 위에 고정, 아래 카드는 팀 카드 2장 */
+.tichu-controls .tichu-actions{position:sticky;z-index:6;bottom:calc(var(--bottom-nav-height) + env(safe-area-inset-bottom,0px) + 8px)}.tichu-actions button{box-shadow:0 6px 18px #000a}.tichu-actions .mission-success{min-height:60px;background:#10301f;border-color:#3dd68c99}.tichu-controls .tichu-actions .mission-success:disabled{opacity:1;background:#121a26;border-color:#2b3a4f;color:#7f90a6}
+.scoreless-board-mode .tichu-card.tichu-card{min-height:0}.scoreless-board-mode .tichu-card.tichu-card .scoreless-card-content{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;min-height:0;padding:8px 14px;gap:8px}.scoreless-board-mode .tichu-card.tichu-card .scoreless-card-actions{grid-column:auto;grid-row:auto;justify-self:end}.scoreless-board-mode .tichu-card .name strong{font-size:17px}.scoreless-board-mode .tichu-card .mighty-total{font-size:22px;color:inherit}
+.scoreless-board-mode .tichu-team-card.tichu-team-card{background:#111b29;color:#f6f7fb;border:1px solid #2b3a4f;border-left:4px solid var(--team,#5aa9ff)}.tichu-team-card.is-b{--team:#ffb454}.scoreless-board-mode .tichu-team-card.tichu-team-card .scoreless-card-content{padding:10px 14px}
+.tichu-team-card-name{display:grid;gap:4px;min-width:0;text-align:left}.tichu-team-card-label{font-size:12px;font-weight:800;color:var(--team,#5aa9ff)}.tichu-team-card-members{display:flex;flex-wrap:wrap;gap:2px 6px}.tichu-team-card-member{padding:0;border:0;background:none;color:inherit;font-size:17px;font-weight:600}.tichu-team-card-member+.tichu-team-card-member::before{content:'· ';color:#8fa6c3}
