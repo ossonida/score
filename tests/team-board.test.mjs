@@ -240,3 +240,24 @@ test('players added during a result entry land where the current mode shows them
  const ranked=context.placeResultPlayer({id:'n3',name:'나비',score:null});
  assert.equal(ranked.rank,context.players.length+1);assert.equal(ranked.winner,false);
 });
+
+test('tichu board splits four players into two teams, scores calls, first out, 1-2 finish and card points, and undoes',()=>{
+ const a=fixture('coop');a.context.players.splice(3,1,{id:'d1',name:'하늘',color:'#e86b70',score:null});vm.runInContext(between('// 마이티 기록(Figma','function renderResultBoard'),a.context);
+ Object.assign(a.context.resultEntry,{mode:'tichu',tichuRounds:[],tichuTeams:null,tichuPick:vm.runInContext('tichuBlankPick()',a.context)});a.context.render();
+ const all=()=>{const list=[];const visit=n=>{list.push(n);for(const child of n.children||[])visit(child);};visit(a.get('cards'));return list;};
+ const rows=()=>all().filter(n=>String(n.className).split(' ').includes('mighty-chips')),tap=(row,text)=>rows()[row].children.find(b=>b.textContent===text).onclick(),find=label=>all().find(n=>n.attributes?.['aria-label']===label);
+ const totals=()=>all().filter(n=>n.className==='mighty-total').map(n=>n.textContent),tags=()=>all().filter(n=>n.className==='mighty-role').map(n=>n.textContent),entry=a.context.resultEntry;
+ assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuTeams)),[['a1','b1'],['a2','d1']],'default seats 1·3 vs 2·4');assert.deepEqual(tags(),['A팀','B팀','A팀','B팀']);
+ assert.equal(a.get('saveScorelessPlay').disabled,true);assert.equal(a.get('scorelessBoardMode').textContent,'티츄 기록');assert.equal(find('이번 판 기록').disabled,false,'a plain round needs no first out');
+ tap(0,'겨울');assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuTeams)),[['a1','a2'],['b1','d1']],'partner pick before the first round');
+ tap(1,'솔');assert.equal(find('이번 판 기록').disabled,true,'a call needs first out');tap(3,'솔');find('A팀 카드 점수 5 높이기').onclick();find('A팀 카드 점수 5 높이기').onclick();
+ assert.equal(find('이번 판 기록').children[1].textContent,'A팀 +160 · B팀 +40');find('이번 판 기록').onclick();
+ assert.deepEqual(totals(),['+160','+160','+40','+40']);assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuPick)),{calls:{},first:'',oneTwo:false,cards:50},'picks reset after a round');
+ assert.equal(rows().length,3,'teams lock after the first round');
+ tap(0,'하늘');tap(1,'하늘');assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuPick.calls)),{d1:'grand'},'one call per player');tap(0,'하늘');assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuPick.calls)),{d1:'tichu'});
+ tap(2,'하늘');all().find(n=>n.textContent==='원투 200 : 0').onclick();assert.equal(find('A팀 카드 점수 5 높이기').disabled,true);find('이번 판 기록').onclick();
+ assert.deepEqual(totals(),['+160','+160','+340','+340']);
+ const chips=all().filter(n=>String(n.className).split(' ').includes('mission-chip')).map(n=>n.textContent);assert.deepEqual(chips,['1판 · A 160 : B 40 · 솔 티츄✓','2판 · A 0 : B 300 · 원투 · 하늘 티츄✓']);
+ assert.equal(a.get('saveScorelessPlay').disabled,false);assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 2판');
+ find('마지막 판 되돌리기').onclick();assert.deepEqual(totals(),['+160','+160','+40','+40']);
+});

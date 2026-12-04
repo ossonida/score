@@ -1,4 +1,4 @@
-import {gameKey,winnerIds,coopKind,recordMode,scenarioAttempt} from './records-core.js?v=309';
+import {gameKey,winnerIds,coopKind,recordMode,scenarioAttempt} from './records-core.js?v=395';
 import {meIn,nameKey} from './personal-stats.js?v=310';
 import {milestones,MILESTONES} from './stats-extras.js?v=326';
 import {stackText,shareLanguage,shareCopy,localizedGameName,shareCoverUrl,loadLargeCovers,formatShareDate,recentShareData,createRecentShareImage,missionDay,maskName,fillRound,loadImage,coopOutcome,coopDaySummary} from './stats-share.js?v=334';

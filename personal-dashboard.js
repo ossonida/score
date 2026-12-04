@@ -1,4 +1,4 @@
-import {recordMode,modeLabels,resultLabel,missionSummary,coopKind as playCoopKind,scenarioAttempt,coopDifficultyStats,coopCampaignStats} from './records-core.js?v=309';
+import {recordMode,modeLabels,resultLabel,missionSummary,coopKind as playCoopKind,scenarioAttempt,coopDifficultyStats,coopCampaignStats} from './records-core.js?v=395';
 import {missionName,missionRange} from './mission-names.js?v=5';
 import {renderModeStats,cooperativeStats} from './record-view.js?v=309';
 import {metadata,domainLabels,gameNames} from './bgg-metadata.js?v=309';

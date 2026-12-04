@@ -1,5 +1,5 @@
 import {recentHighlights,rivalStats,opponentHighlights,coopPartners} from './social-insights.js?v=326';
-import {gameKey,recordMode,modeLabels,modeStats,playerOutcome} from './records-core.js?v=309';
+import {gameKey,recordMode,modeLabels,modeStats,playerOutcome} from './records-core.js?v=395';
 import {overviewStats,latestPlayDate,typeLabels,attendanceCount} from './stats-overview.js?v=326';
 import {readIdentity,meIn} from './personal-stats.js?v=310';
 import {renderGameArtwork} from './game-artwork.js?v=312';

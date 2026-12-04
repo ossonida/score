@@ -1,5 +1,5 @@
 import {resolveGame,gameResolver,searchableGameGroups} from './game-catalog.js?v=309';
-import {gameKey} from './records-core.js?v=309';
+import {gameKey} from './records-core.js?v=395';
 const valid=g=>g&&typeof g.name==='string'&&g.name.trim().length>0&&g.name.trim().length<=120&&(!g.bggId||/^[1-9][0-9]{0,9}$/.test(String(g.bggId)));
 // 게임 탭 목록 탭(하고 싶은·보유·위시·펀딩)에서 추가한 게임은 그 목록 표시만 저장한다(true일 때만 키를 둔다).
 export const LIBRARY_LISTS=['wantToPlay','owned','wishlist','preordered'];

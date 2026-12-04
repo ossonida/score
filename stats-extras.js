@@ -1,4 +1,4 @@
-import {gameKey,winnerIds} from './records-core.js?v=309';
+import {gameKey,winnerIds} from './records-core.js?v=395';
 import {meIn,nameKey} from './personal-stats.js?v=310';
 import {gameTypeList} from './stats-overview.js?v=326';
 
