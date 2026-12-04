@@ -332,9 +332,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{min-width:0}main{m
 .tichu-columns{padding-left:11px}.tichu-columns span{font-size:11px;white-space:nowrap;letter-spacing:-.2px;color:#8fa6c3;text-align:center}.tichu-columns span:first-child{text-align:left}
 .tichu-who{display:flex;align-items:center;gap:8px;min-width:0}.tichu-who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600;color:#e6edf7}.tichu-dot{flex:none;width:10px;height:10px;border-radius:50%}
 .tichu-row button{min-height:40px;padding:0;border:1px solid #365070;border-radius:10px;background:#15253a;color:#c7d9ee;font-size:13px;font-weight:600}
-.tichu-row .tichu-call[aria-pressed="true"]{border-color:#3b8bff;background:#237bff3d;color:#fff;font-weight:800}
-.tichu-row .tichu-first[aria-pressed="true"]{border-color:#3dd68c;background:#3dd68c2e;color:#5fe0a1;font-weight:800}
-.tichu-onetwo{min-height:42px;border:1px solid #365070;border-radius:10px;background:#15253a;color:#c7d9ee;font-size:13px;font-weight:600}.tichu-onetwo[aria-pressed="true"]{border-color:#3dd68c;background:#3dd68c2e;color:#5fe0a1;font-weight:800}.tichu-onetwo:disabled{opacity:.5}
+.tichu-row .tichu-call[aria-pressed="true"]{border-color:#7fb2ff;background:#2f7df6;color:#fff;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff40}
+.tichu-row .tichu-first[aria-pressed="true"]{border-color:#7ee8b2;background:#2fbf7a;color:#04210f;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff40}
+.tichu-onetwo{min-height:42px;border:1px solid #365070;border-radius:10px;background:#15253a;color:#c7d9ee;font-size:13px;font-weight:600}.tichu-onetwo[aria-pressed="true"]{border-color:#7ee8b2;background:#2fbf7a;color:#04210f;font-weight:800}.tichu-onetwo:disabled{opacity:.5}
 .tichu-cards{display:grid;gap:8px;padding:10px 12px;border:1px solid #2b3f5a;border-radius:12px;background:#111d2e}.tichu-cards.is-off{opacity:.55}
 .tichu-cards-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.tichu-cards-head span{font-size:13px;color:#e6edf7;font-weight:600}.tichu-cards-head small,.tichu-cards-note{font-size:11px;color:#8fa6c3}
 .tichu-split{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px}

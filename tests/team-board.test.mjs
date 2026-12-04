@@ -39,7 +39,7 @@ function fixture(mode='team'){
  ];
  const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},body=new Element(),timers=new Map();
  let timerId=0,hit=null;
- const context={players,resultEntry:{mode,previousPlayers:players.map(p=>({...p,score:12}))},swipedId:null,vibrations:[],navigator:{vibrate(duration){context.vibrations.push(duration);return true;}},
+ const context={players,resultEntry:{mode,previousPlayers:players.map(p=>({...p,score:12}))},swipedId:null,savedSignature:'',vibrations:[],navigator:{vibrate(duration){context.vibrations.push(duration);return true;}},
   $:get,document:{createElement:()=>new Element(),body,elementFromPoint:()=>hit},
   getComputedStyle:()=>({color:'#10131a',backgroundColor:'#ffcc00'}),
   setTimeout:fn=>{const id=++timerId;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id),Date,
@@ -266,4 +266,11 @@ test('tichu board shows big team totals, one row per player for calls and first 
  a.context.players.push({id:'e1',name:'초롱',color:'#45d9a0',score:null});a.context.render();assert.deepEqual(totals(),['+160','+160','+40','+40'],'a substitute takes over the team score');assert.deepEqual(tags(),['A팀','A팀','B팀','B팀']);assert.equal(a.get('saveScorelessPlay').disabled,false);
  const saved=JSON.parse(JSON.stringify(entry.tichuRounds));assert.ok(Object.keys(saved[0].points).includes('d1'));assert.equal(a.context.validTichuRounds(saved,['a1','a2','b1','e1']).length,1,'restoring keeps rounds that include a removed player');
  assert.equal(a.context.validMightyRounds([{lead:'gone',friend:'',bid:13,trump:'S',result:'success',points:{gone:4,a1:-1}}],['a1']).length,1,'mighty restore keeps them too');
+ a.context.savedSignature=vm.runInContext('boardSignature()',a.context);a.context.render();assert.equal(a.get('saveScorelessPlay').disabled,true,'unchanged after saving: no duplicate save');assert.equal(a.get('savePlay').disabled,true);assert.equal(a.get('saveScorelessPlay').textContent,'저장됨 · 바꾸면 다시 저장');
+ find('솔 티츄').onclick();find('솔 1등').onclick();assert.equal(a.get('saveScorelessPlay').disabled,true,'an unrecorded pick is not a change');
+ find('이번 판 기록').onclick();assert.equal(a.get('saveScorelessPlay').disabled,false,'a new round allows saving again');assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 2판');
+ const ids=['a1','a2','b1','e1'],pick=(fn,value)=>JSON.parse(JSON.stringify(a.context[fn](value,ids)));
+ assert.deepEqual(pick('restoredTichuPick',{calls:{a1:'grand',gone:'tichu',a2:'big'},first:'a2',oneTwo:true,cards:65}),{calls:{a1:'grand'},first:'a2',oneTwo:true,cards:65},'an unrecorded pick survives a reload');
+ assert.deepEqual(pick('restoredTichuPick',{calls:[],first:'gone',oneTwo:true,cards:72}),{calls:{},first:'',oneTwo:false,cards:50},'invalid parts fall back to blank');assert.deepEqual(pick('restoredTichuPick',null),{calls:{},first:'',oneTwo:false,cards:50});
+ assert.deepEqual(pick('restoredMightyPick',{lead:'a1',friend:'a1',bid:15,trump:'H'}),{lead:'a1',friend:null,bid:15,trump:'H'});assert.deepEqual(pick('restoredMightyPick',{lead:'b1',friend:'',bid:30,trump:'X'}),{lead:'b1',friend:'',bid:13,trump:''});
 });

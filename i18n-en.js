@@ -453,7 +453,7 @@ function dictionary(){return /*<dict>*/{
 "성공은 다음 미션 · 실패는 같은 미션 재도전 · 이름을 누르면 참가자 수정":"Success moves to the next mission · Fail retries it · tap a name to edit players",
 "경기 전체 결과 선택 · 이름을 누르면 참가자 수정":"Choose the overall result · tap a name to edit players",
 "끝내고 저장 · {0}판":"Finish and save · {0} rounds",
-"판 결과 선택":"Choose round result",
+"판 결과 선택":"Choose round result","저장됨 · 바꾸면 다시 저장":"Saved · change something to save again",
 "끝내고 저장 · 시도 {0} · 클리어 {1}":"Finish and save · {0} tries · {1} cleared",
 "미션 결과 선택":"Choose mission result",
 "다음":"Next",
