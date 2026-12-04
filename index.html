@@ -205,7 +205,7 @@ dialog .swatch{width:28px;height:28px}
 <meta name="apple-mobile-web-app-title" content="Score Counter">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="./select2-4.0.13.min.css">
-<link rel="stylesheet" href="./records.css?v=402">
+<link rel="stylesheet" href="./records.css?v=403">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js"><link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js"><link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js">
 <link rel="stylesheet" href="./modal-ui.css?v=66">
 <link rel="stylesheet" href="./ui-system.css?v=349">
@@ -446,7 +446,7 @@ function renderTichuControls(container){
  // 플레이어별 한 줄: 티츄·라지 선언과 1등을 한 번에 고른다.
  const table=el('div','tichu-table');const columns=el('div','tichu-row tichu-columns');columns.append(el('span','','이번 판'),el('span','','티츄 ±100'),el('span','','라지 ±200'),el('span','','1등'));table.append(columns);
  const ordered=[...teams.flat().filter(Boolean).map(id=>players.find(p=>p.id===id)).filter(Boolean),...players.filter(p=>teamOf(p.id)<0)];
- for(const p of ordered){const index=teamOf(p.id),row=el('div','tichu-row'+(index===1?' is-b':index===0?' is-a':''));const who=el('button','tichu-who');who.type='button';who.setAttribute('aria-label',`${p.name} 수정 또는 삭제`);who.onclick=()=>openPlayer(p.id);const dot=el('i','tichu-dot');dot.style.background=p.color;who.append(dot,el('span','',p.name));
+ for(const p of ordered){const index=teamOf(p.id),row=el('div','tichu-row'+(index===1?' is-b':index===0?' is-a':''));const who=el('button','tichu-who');who.type='button';who.setAttribute('aria-label',`${p.name} 수정 또는 삭제`);who.onclick=()=>openPlayer(p.id);who.append(el('span','',p.name));
   const call=value=>button(value==='grand'?'라지':'티츄',pick.calls[p.id]===value,()=>{if(pick.calls[p.id]===value)delete pick.calls[p.id];else pick.calls[p.id]=value;render();},'tichu-call',`${p.name} ${value==='grand'?'라지 티츄':'티츄'}`);
   const first=button('1등',pick.first===p.id,()=>{pick.first=pick.first===p.id?'':p.id;if(!pick.first)pick.oneTwo=false;render();},'tichu-first',`${p.name} 1등`);
   row.append(who,call('tichu'),call('grand'),first);table.append(row);}
