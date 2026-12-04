@@ -251,14 +251,14 @@ test('tichu board shows big team totals, one row per player for calls and first 
  assert.equal(a.get('saveScorelessPlay').disabled,true);assert.equal(a.get('scorelessBoardMode').textContent,'티츄 기록');assert.equal(find('이번 판 기록').disabled,false,'a plain round needs no first out');
  cls('mighty-chips')[0].children.find(b=>b.textContent==='겨울').onclick();assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuTeams)),[['a1','a2'],['b1','d1']],'partner pick before the first round');
  assert.deepEqual(cls('tichu-who').map(n=>n.children[0].textContent),['솔','겨울','누리','하늘'],'rows are grouped by team');
- find('솔 티츄').onclick();assert.equal(find('이번 판 기록').disabled,true,'a call needs first out');find('솔 1등').onclick();
+ find('솔 스몰 티츄').onclick();assert.equal(find('이번 판 기록').disabled,true,'a call needs first out');find('솔 1등').onclick();
  const slider=cls('tichu-slider')[0];slider.value='60';slider.onchange();assert.equal(find('이번 판 기록').children[1].textContent,'A팀 +160 · B팀 +40');find('이번 판 기록').onclick();
  assert.deepEqual(teamTotals(),['160','40']);assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuPick)),{calls:{},first:'',oneTwo:false,cards:50},'picks reset after a round');
  assert.equal(cls('mighty-chips').length,0,'teams lock after the first round');assert.ok(cls('tichu-team-foot')[0].children[1].textContent.includes('+160'),'last round delta');
- find('하늘 티츄').onclick();find('하늘 라지 티츄').onclick();assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuPick.calls)),{d1:'grand'},'one call per player');find('하늘 티츄').onclick();
+ find('하늘 스몰 티츄').onclick();find('하늘 라지 티츄').onclick();assert.deepEqual(JSON.parse(JSON.stringify(entry.tichuPick.calls)),{d1:'grand'},'one call per player');find('하늘 스몰 티츄').onclick();
  assert.equal(find('원투'),undefined,'1-2 finish appears only after first out');find('하늘 1등').onclick();find('원투').onclick();assert.equal(find('A팀 카드 점수 5 높이기').disabled,true);assert.equal(cls('tichu-slider')[0].disabled,true);find('이번 판 기록').onclick();
  assert.deepEqual(teamTotals(),['160','340']);
- const chips=cls('mission-chip').map(n=>n.children.map(c=>c.textContent).join(''));assert.deepEqual(chips,['1판 · A 160 : B 40 · 솔 티츄✓ +100','2판 · A 0 : B 300 · 원투 +200 · 하늘 티츄✓ +100'],'chips show what each call and 1-2 finish added');
+ const chips=cls('mission-chip').map(n=>n.children.map(c=>c.textContent).join(''));assert.deepEqual(chips,['1판 · A 160 : B 40 · 솔 스몰✓ +100','2판 · A 0 : B 300 · 원투 +200 · 하늘 스몰✓ +100'],'chips show what each call and 1-2 finish added');
  assert.equal(a.get('saveScorelessPlay').disabled,false);assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 2판');
  find('A팀 카드 점수 5 낮추기').onclick();assert.equal(entry.tichuPick.cards,45);
  find('마지막 판 되돌리기').onclick();assert.deepEqual(teamTotals(),['160','40']);
@@ -267,7 +267,7 @@ test('tichu board shows big team totals, one row per player for calls and first 
  const saved=JSON.parse(JSON.stringify(entry.tichuRounds));assert.ok(Object.keys(saved[0].points).includes('d1'));assert.equal(a.context.validTichuRounds(saved,['a1','a2','b1','e1']).length,1,'restoring keeps rounds that include a removed player');
  assert.equal(a.context.validMightyRounds([{lead:'gone',friend:'',bid:13,trump:'S',result:'success',points:{gone:4,a1:-1}}],['a1']).length,1,'mighty restore keeps them too');
  a.context.savedSignature=vm.runInContext('boardSignature()',a.context);a.context.render();assert.equal(a.get('saveScorelessPlay').disabled,true,'unchanged after saving: no duplicate save');assert.equal(a.get('savePlay').disabled,true);assert.equal(a.get('saveScorelessPlay').textContent,'저장됨 · 바꾸면 다시 저장');
- find('솔 티츄').onclick();find('솔 1등').onclick();assert.equal(a.get('saveScorelessPlay').disabled,true,'an unrecorded pick is not a change');
+ find('솔 스몰 티츄').onclick();find('솔 1등').onclick();assert.equal(a.get('saveScorelessPlay').disabled,true,'an unrecorded pick is not a change');
  find('이번 판 기록').onclick();assert.equal(a.get('saveScorelessPlay').disabled,false,'a new round allows saving again');assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 2판');
  const ids=['a1','a2','b1','e1'],pick=(fn,value)=>JSON.parse(JSON.stringify(a.context[fn](value,ids)));
  assert.deepEqual(pick('restoredTichuPick',{calls:{a1:'grand',gone:'tichu',a2:'big'},first:'a2',oneTwo:true,cards:65}),{calls:{a1:'grand'},first:'a2',oneTwo:true,cards:65},'an unrecorded pick survives a reload');

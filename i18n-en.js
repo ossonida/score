@@ -453,7 +453,7 @@ function dictionary(){return /*<dict>*/{
 "성공은 다음 미션 · 실패는 같은 미션 재도전 · 이름을 누르면 참가자 수정":"Success moves to the next mission · Fail retries it · tap a name to edit players",
 "경기 전체 결과 선택 · 이름을 누르면 참가자 수정":"Choose the overall result · tap a name to edit players",
 "끝내고 저장 · {0}판":"Finish and save · {0} rounds",
-"판 결과 선택":"Choose round result","저장됨 · 바꾸면 다시 저장":"Saved · change something to save again",
+"판 결과 선택":"Choose round result","✓ 기록을 저장했어요":"✓ Record saved","한 게임 더":"One more game","다른 게임 기록":"Record another game","그대로 두기":"Keep as is","{0}판 기록":"{0} rounds","스몰":"Small","스몰 ±100":"Small ±100","{0} 스몰 티츄":"{0} Small Tichu","{0} 스몰✓ {1}":"{0} Small ✓ {1}","{0} 스몰✗ {1}":"{0} Small ✗ {1}","저장됨 · 바꾸면 다시 저장":"Saved · change something to save again",
 "끝내고 저장 · 시도 {0} · 클리어 {1}":"Finish and save · {0} tries · {1} cleared",
 "미션 결과 선택":"Choose mission result",
 "다음":"Next",
@@ -1128,7 +1128,7 @@ function dictionary(){return /*<dict>*/{
 "계정이 변경됐습니다. 저장 창을 다시 열어주세요.":"The account changed. Please reopen the save window.",
 "브라우저 저장 공간을 사용할 수 없습니다. 기록을 저장하지 못했어요.":"Browser storage is unavailable. The record wasn't saved.",
 "판째 저장했습니다.":" round saved.",
-"게임 기록을 저장했습니다.":"Game record saved.",
+
 "함께한 사람을 한 명 이상 추가해주세요.":"Add at least one person.",
 "계정이 변경됐습니다. 게임 기록을 다시 시작해주세요.":"The account changed. Please start the record again.",
 "플레이 인원 선택":"Choose players",
@@ -1254,7 +1254,7 @@ function dictionary(){return /*<dict>*/{
 "개인 기록 갱신":"New personal best",
 "시작일은 종료일보다 늦을 수 없습니다.":"The start date can't be after the end date.",
 "올바른 시작일과 종료일을 입력해주세요.":"Enter valid start and end dates.",
-"점수가 기록되었습니다.":"Score recorded.",
+
 "초기화하지 못했습니다.":"Couldn't reset.",
 "기록을 클라우드에 저장했습니다.":"Records saved to the cloud.",
 "클라우드 저장 대기 중입니다.":"Waiting to save to the cloud.",
@@ -1751,12 +1751,12 @@ function dictionary(){return /*<dict>*/{
 "4명이 필요합니다":"Needs 4 players",
 "판 기록하기":"Record round",
 "{0}판 · A {1} : B {2}":"Round {0} · A {1} : B {2}",
-"원투":"1-2 finish","원투 +200":"1-2 finish +200","{0} 티츄✓ {1}":"{0} Tichu ✓ {1}","{0} 티츄✗ {1}":"{0} Tichu ✗ {1}","{0} 라지✓ {1}":"{0} Grand ✓ {1}","{0} 라지✗ {1}":"{0} Grand ✗ {1}",
-"{0} 티츄✓":"{0} Tichu ✓",
-"{0} 티츄✗":"{0} Tichu ✗",
+"원투":"1-2 finish","원투 +200":"1-2 finish +200","{0} 라지✓ {1}":"{0} Grand ✓ {1}","{0} 라지✗ {1}":"{0} Grand ✗ {1}",
+
+
 "{0} 라지✓":"{0} Grand ✓",
 "{0} 라지✗":"{0} Grand ✗",
-"티츄 ±100":"Tichu ±100",
+
 "라지 ±200":"Grand ±200",
 "1등":"1st out",
 "티츄":"Tichu",
@@ -1768,7 +1768,7 @@ function dictionary(){return /*<dict>*/{
 "원투 판은 카드 점수를 세지 않습니다.":"Card points don't count on a 1-2 finish.",
 "직전 {0}":"Last {0}",
 "1000점까지 {0}":"{0} to 1000",
-"{0} 티츄":"{0} Tichu",
+
 "{0} 라지 티츄":"{0} Grand Tichu",
 "{0} 1등":"{0} first out",
 "A팀 카드 점수":"Team A card points",

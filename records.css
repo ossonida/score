@@ -526,7 +526,7 @@ html:not(.scoreless-board-mode):not(.two-players) #homeScreen .step{width:44px;h
 html:not(.scoreless-board-mode):not(.two-players).fit-players #homeScreen .score{font-size:min(clamp(30px,34cqh,71px),calc((100cqw - 227px) / (var(--score-chars,1) * .62)));font-weight:900;line-height:1.1;padding:0}
 }
 /* 저장 완료(Figma A7-1): 점수판 위쪽 가운데 흰 카드, 파란 체크와 문구. */
-.record-saved-notice{top:max(72px,calc(50% - 210px));bottom:auto;min-width:186px;padding:85px 20px 22px;border:1px solid #72adff;border-radius:14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='57' height='57' viewBox='0 0 57 57' fill='none' stroke='%232D7FF9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M52.25 26.315V28.5C52.2471 33.6215 50.5887 38.6049 47.5222 42.7068C44.4556 46.8088 40.1453 49.8096 35.234 51.2618C30.3226 52.7139 25.0735 52.5395 20.2694 50.7646C15.4652 48.9898 11.3635 45.7095 8.57602 41.413C5.78849 37.1166 4.46449 32.0342 4.80147 26.9237C5.13845 21.8133 7.11835 16.9488 10.4459 13.0555C13.7735 9.16232 18.2704 6.44903 23.2659 5.32035C28.2615 4.19166 33.4881 4.70805 38.1663 6.7925'/%3E%3Cpath d='M52.25 9.5L28.5 33.2737L21.375 26.1487'/%3E%3C/svg%3E") no-repeat center 21px/57px 57px;color:#2d7ff9;font-size:14px}
+
 html:not(.scoreless-board-mode) #homeScreen .board-status #stats{display:none}html:not(.scoreless-board-mode) #homeScreen footer{margin-top:0}#homeScreen .record-links:empty{display:none}
 html:not(.scoreless-board-mode) #homeScreen .board-status:not(:has(#recordingStatus:not([hidden]))){display:none}html:not(.scoreless-board-mode).fit-players main#homeScreen{padding-bottom:20px}
 /* 플레이어를 모두 지운 빈 점수판: 안내 문구만, 추가는 우측 상단 버튼(docs/CTA-FLOWS.md 3.0). */
@@ -706,3 +706,14 @@ dialog#turnTimerDialog[open]{display:flex;flex-direction:column}
 /* 마이티·티츄 −/+: 점수판 −/+처럼 동그란 버튼, 취소는 작은 글자 링크(2026-12-05) */
 .mighty-controls .mission-stepper button{width:44px;height:44px;border-radius:50%}
 body:has(.mighty-controls) #scorelessBoardPanel .scoreless-board-actions #scorelessBoardCancel{justify-self:center;min-height:36px;padding:6px 14px;border:0;background:none;color:#a9bdd7;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+
+.after-save-sheet{position:fixed;inset:auto 0 0;transform:none;width:min(100%,520px);max-width:100%;margin:0 auto;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid #314965;border-bottom:0;border-radius:18px 18px 0 0;background:#101b2a;color:#e6edf7}
+.after-save-sheet::backdrop{background:#0009}
+.after-save-sheet h2{margin:0;font-size:19px}
+.after-save-sheet p{margin:6px 0 16px;color:#a9bdd7;font-size:13px}
+.after-save-actions{display:grid;gap:8px}
+.after-save-actions button{min-height:52px;border:1px solid #354a65;border-radius:12px;background:#1b2b40;color:#dce9fa;font-size:16px;font-weight:700}
+.after-save-actions .primary{border-color:#237bff;background:#237bff;color:#fff}
+button.after-save-keep{min-height:40px;border:0;background:none;color:#a9bdd7;font-size:14px;font-weight:400;text-decoration:underline}
+.search-page #savePlayForm{display:flex;flex-direction:column;min-height:100%}
+.search-page #savePlayForm>.record-actions{margin-top:auto}
