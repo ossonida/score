@@ -39,7 +39,7 @@ function fixture(mode='team'){
  ];
  const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},body=new Element(),timers=new Map();
  let timerId=0,hit=null;
- const context={players,resultEntry:{mode,previousPlayers:players.map(p=>({...p,score:12}))},swipedId:null,savedSignature:'',vibrations:[],navigator:{vibrate(duration){context.vibrations.push(duration);return true;}},
+ const context={players,coopContext:{},resultEntry:{mode,previousPlayers:players.map(p=>({...p,score:12}))},swipedId:null,savedSignature:'',vibrations:[],navigator:{vibrate(duration){context.vibrations.push(duration);return true;}},
   $:get,document:{createElement:()=>new Element(),body,elementFromPoint:()=>hit},
   getComputedStyle:()=>({color:'#10131a',backgroundColor:'#ffcc00'}),
   setTimeout:fn=>{const id=++timerId;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id),Date,
@@ -52,6 +52,7 @@ function fixture(mode='team'){
   between('function resultTeamDefinitions','function syncResultRosterPlayer'),
   between('function moveTeamPlayer','function setupRankDrag'),
   between('function renderResultBoard','function render(){'),
+  between('const COOP_PARTS','function missionNumber'),
   between('function setupSwipe','function animateRanking')
  ].join('\n'),context);
  context.render=()=>{get('cards').replaceChildren();context.renderResultBoard(get('cards'));};
@@ -199,6 +200,22 @@ test('mission board taps log failures and successes, advance missions, undo and 
  assert.equal(a.get('saveScorelessPlay').disabled,false);assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 시도 3 · 클리어 1');assert.equal(a.get('scorelessBoardMode').textContent,'협력 미션 기록 · 미션 3');
  const texts=[];const visit=n=>{if(String(n.className||'').split(' ').includes('mission-chip'))texts.push(n.textContent);for(const child of n.children||[])visit(child);};visit(a.get('cards'));assert.deepEqual(texts,['미션 1 · ✗ ✓','미션 3 · ✗']);
  for(let i=0;i<3;i++)find('마지막 미션 결과 되돌리기').onclick();assert.equal(entry.cooperativeResult,undefined);assert.equal(entry.missionCurrent,1);assert.equal(a.get('saveScorelessPlay').disabled,true);
+});
+test('co-op item chips turn on only the inputs a game needs, keep scenario and difficulty apart, and lock while missions are logged',()=>{
+ const a=fixture('coop');vm.runInContext(between('function missionNumber','window.ScoreCounter'),a.context);const switched=[];a.context.coopContext={setMission:(on,parts)=>switched.push([on,parts])};a.context.scenarioLevelOpen=false;a.context.resultEntry.coopParts=[];a.context.render();
+ const nodes=()=>{const list=[];const visit=n=>{list.push(n);for(const child of n.children||[])visit(child);};visit(a.get('cards'));return list;};
+ const chip=label=>nodes().find(n=>n.className==='coop-part-chip'&&n.textContent===label),has=label=>nodes().some(n=>n.attributes?.['aria-label']===label),entry=()=>a.context.resultEntry;
+ assert.deepEqual(['시나리오','난이도','결말','공동 점수','미션별'].map(label=>chip(label).attributes['aria-pressed']),['false','false','false','false','false']);
+ assert.equal(has('공동 점수'),false);assert.equal(has('결말 이름'),false);assert.equal(has('이전 시나리오'),false);assert.ok(has('협력 전체 성공'));
+ chip('난이도').onclick();chip('결말').onclick();chip('공동 점수').onclick();
+ assert.equal(JSON.stringify(entry().coopParts),'["difficulty","ending","score"]');assert.ok(has('결말 이름'));assert.ok(has('공동 점수'));assert.ok(nodes().some(n=>n.attributes?.['aria-label']?.startsWith('난이도 ')));
+ has('협력 전체 성공')&&nodes().find(n=>n.attributes?.['aria-label']==='협력 전체 성공').onclick();assert.equal(a.get('saveScorelessPlay').disabled,true);
+ nodes().find(n=>n.attributes?.['aria-label']==='난이도 어려움').onclick();assert.equal(entry().difficulty,'어려움');assert.equal(a.get('saveScorelessPlay').disabled,false);
+ chip('시나리오').onclick();assert.equal(JSON.stringify(entry().coopParts),'["scenario","ending","score"]');assert.equal('difficulty' in entry(),false);assert.equal(entry().scenario,1);assert.ok(has('다음 시나리오'));
+ entry().sharedScore=5;chip('공동 점수').onclick();assert.equal('sharedScore' in entry(),false);assert.equal(has('공동 점수'),false);
+ chip('미션별').onclick();assert.equal(JSON.stringify(switched.at(-1)),'[true,[]]');
+ entry().missionAttempts=[{mission:1,result:'success'}];entry().missionCurrent=2;a.context.render();assert.equal(chip('미션별').attributes['aria-pressed'],'true');assert.equal(chip('미션별').disabled,true);assert.equal(chip('결말').disabled,true);
+ entry().missionAttempts=[];a.context.render();assert.equal(chip('미션별').disabled,false);chip('결말').onclick();assert.equal(JSON.stringify(switched.at(-1)),'[false,["ending"]]');
 });
 test('role mode toggles the hidden side, opens the editor on long press, and keeps side names behind a rename link',()=>{
  const {context,get,hold}=fixture('team');

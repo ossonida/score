@@ -1,4 +1,4 @@
-import {recordMode,modeLabels,modeStats,resultLabel,winnerIds,missionSummary,gameKey,coopKind,coopDifficultyStats,coopCampaignStats} from './records-core.js?v=396';
+import {recordMode,modeLabels,modeStats,resultLabel,winnerIds,missionSummary,gameKey,coopKind,coopParts,coopDifficultyStats,coopCampaignStats} from './records-core.js?v=405';
 import {missionName,missionRange} from './mission-names.js?v=5';
 import {formatDuration} from './turn-timer-core.js?v=294';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -30,7 +30,7 @@ export function renderRecordParticipants(play,me,onEdit){
   const row=el('li',undefined,'record-cooperative-result record-mission-result');row.append(el('strong',resultLabel(play,play.players[0]),'record-mission-outcome'),el('span',(s=>s?`${missionRange(play.game,s.first,s.last)} · 클리어 ${s.cleared} · 시도 ${s.attempts}`:'')(missionSummary(play.missionAttempts)),'record-mission-summary'));list.append(row);
  }else if(mode==='cooperative'){
   const row=el('li',undefined,'record-cooperative-result'),first=play.players[0];
-  const kind=coopKind(play);if(kind==='difficulty')row.append(el('span',`${play.difficulty} 난이도`,'record-coop-detail'));if(kind==='campaign')row.append(el('span',`시나리오 ${play.scenario}${Number.isInteger(play.scenarioLevel)?` · 레벨 ${play.scenarioLevel}`:''}`,'record-coop-detail'));row.append(action(resultLabel(play,first),'협력 전체 결과 수정',()=>onEdit(play,first,'cooperativeResult'),'record-edit-result'));if(kind==='score')row.append(action(play.sharedScore===undefined?'공동 점수 추가':num(play.sharedScore)+'점 · 공동','공동 점수 수정',()=>onEdit(play,first,'sharedScore'),'record-edit-score'));list.append(row);
+  const kind=coopKind(play),parts=coopParts(play);if(parts.includes('difficulty'))row.append(el('span',`${play.difficulty} 난이도`,'record-coop-detail'));if(parts.includes('scenario'))row.append(el('span',`시나리오 ${play.scenario}${Number.isInteger(play.scenarioLevel)?` · 레벨 ${play.scenarioLevel}`:''}`,'record-coop-detail'));if(parts.includes('ending'))row.append(el('span',play.ending+' 결말','record-coop-detail'));row.append(action(resultLabel(play,first),'협력 전체 결과 수정',()=>onEdit(play,first,'cooperativeResult'),'record-edit-result'));if(kind==='score'||parts.includes('score'))row.append(action(play.sharedScore===undefined?'공동 점수 추가':num(play.sharedScore)+'점 · 공동','공동 점수 수정',()=>onEdit(play,first,'sharedScore'),'record-edit-score'));list.append(row);
  }
  const sorted=[...play.players].sort((a,b)=>mode==='rank'?(a.rank??Infinity)-(b.rank??Infinity):['highest','lowest'].includes(mode)?a.score===null?(b.score===null?0:1):b.score===null?-1:mode==='lowest'?a.score-b.score:b.score-a.score:0);
  for(const p of sorted){
@@ -54,7 +54,7 @@ export function cooperativeStats(plays){
   const clearedMissions=attempts.filter(item=>item.result==='success').map(item=>item.mission);
   missions={next:missionSummary(missionPlays.at(-1).missionAttempts).next,best:clearedMissions.length?Math.max(...clearedMissions):null,cleared:new Set(clearedMissions).size,attempts:attempts.length,average:attempts.length/tries.size,hardest:[...tries].filter(([,count])=>count>1).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3).map(([mission,count])=>({mission,count}))};
  }
- const difficulty=singleGame&&sorted.some(p=>coopKind(p)==='difficulty')?coopDifficultyStats(sorted):null,campaign=singleGame&&sorted.some(p=>coopKind(p)==='campaign')?coopCampaignStats(sorted):null;
+ const difficulty=singleGame&&sorted.some(p=>coopParts(p).includes('difficulty'))?coopDifficultyStats(sorted):null,campaign=singleGame&&sorted.some(p=>coopParts(p).includes('scenario'))?coopCampaignStats(sorted):null;
  return {difficulty,campaign,missionOnly:missionPlays.length===sorted.length,count:sorted.length,known:known.length,successes,failures:known.length-successes,rate:known.length?successes/known.length:null,recent:known.slice(-10).map(p=>p.cooperativeResult),scores:singleGame&&scores.length?{best:Math.max(...scores),average:scores.reduce((a,b)=>a+b,0)/scores.length,latest:scores.at(-1)}:null,missions};
 }
 function renderCooperativeSummary(section,group,plays){

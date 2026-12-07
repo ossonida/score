@@ -438,8 +438,8 @@ function dictionary(){return /*<dict>*/{
 "팀전 승패 기록":"Team win/loss",
 "순위 기록":"Rankings",
 "협력 미션 기록":"Co-op missions",
-"협력 난이도 기록":"Co-op difficulty",
-"협력 캠페인 기록":"Co-op campaign",
+
+
 "협력 기록":"Co-op",
 "난이도 선택":"Choose difficulty",
 "시나리오":"Scenario",
@@ -648,17 +648,17 @@ function dictionary(){return /*<dict>*/{
 "승패 기록":"Win/loss",
 "개인/팀 또는 마피아 승패를 입력합니다.":"Record individual, team or Mafia-style wins.",
 "점수 없는 순위만 기록합니다.":"Record rankings only, without scores.",
-"미션·난이도·캠페인이 있는 협력 게임을 기록합니다.":"Record co-op games with missions, difficulty or campaigns.",
+"성공·실패 기록 · 시나리오·난이도·결말·점수는 필요할 때 켜기":"Win or lose · turn on scenario, difficulty, ending or score when needed","기록할 항목":"What to record","결말":"Ending","미션별":"By mission","미션 시도를 기록해서 항목을 바꿀 수 없어요":"Mission attempts are recorded, so items can't change","{0} 결말":"{0} ending",
 "주공·공약·프렌드 · 점수 자동 누적":"Declarer, bid, friend · scores add up automatically",
 "인원 다시 선택":"Change players",
 "성공·실패·점수형":"Success/fail & score",
-"경기 전체 성공·실패와 공동 점수(선택)":"Overall success/fail and shared score (optional)",
+
 "미션형":"Missions",
-"플레이하며 미션마다 성공·실패 · 미션 진행이 쌓입니다":"Success or fail each mission as you play · progress builds up",
+
 "난이도형":"Difficulty",
-"팬데믹 기본판처럼 난이도를 고르고 성공·실패 기록":"Choose a difficulty and record success/fail, like base Pandemic",
+
 "캠페인형":"Campaign",
-"글룸헤이븐처럼 시나리오 번호와 성공·실패 · 시도 횟수는 자동":"Scenario number and success/fail, like Gloomhaven · attempts counted automatically",
+
 "기록 방식으로":"Back to modes",
 "개인전":"Individual",
 "플레이어별 승리·무승부·패배 선택":"Choose Win, Draw or Loss for each player",
@@ -1132,7 +1132,7 @@ function dictionary(){return /*<dict>*/{
 "함께한 사람을 한 명 이상 추가해주세요.":"Add at least one person.",
 "계정이 변경됐습니다. 게임 기록을 다시 시작해주세요.":"The account changed. Please start the record again.",
 "플레이 인원 선택":"Choose players",
-"협력 기록 방식":"Co-op mode",
+
 "팀 구성":"Teams",
 "기존 플레이어 {0}명 포함 · 나머지는 임시 이름으로 추가됩니다.":"Includes {0} existing players · the rest get temporary names.",
 "기존 플레이어를 선택하거나 총 인원을 정하세요.":"Choose existing players or set the total.",
@@ -1559,9 +1559,9 @@ function dictionary(){return /*<dict>*/{
 "추리 기록":"Mystery record",
 "머더 미스터리처럼 범인을 고르고 각자 추리 결과를 입력합니다.":"Pick the culprit and each player's deduction, as in murder mysteries.",
 "스토리 결말":"Story ending",
-"이야기를 따라가 본 결말(성공·실패)과 결말 이름":"The ending you reached (success or failure) and its name",
-"스토리 결말 기록":"Story ending record",
-"결말을 봤나요?":"Which ending did you reach?",
+
+
+
 "성공 결말":"Good ending",
 "실패 결말":"Bad ending",
 "결말 이름 (선택)":"Ending name (optional)",

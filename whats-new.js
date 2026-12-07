@@ -1,7 +1,7 @@
 // 새 기능 안내(docs/CTA-FLOWS.md 3.8): 점수판에서 기존 사용자에게 한 번, 실제 화면 이미지와 설명을 넘겨 보는 창으로 알린다.
 // 본 안내 id는 score.whatsNew.v1에 남긴다. 처음 쓰는 기기는 띄우지 않고 지금 있는 안내를 본 것으로 둔다(처음 사용 안내와 겹치지 않게).
 import {readStoredJson,writeStoredJson} from './stored-json.js?v=171';
-import {rememberedUid} from './cloud-records.js?v=332';
+import {rememberedUid} from './cloud-records.js?v=405';
 
 const KEY='score.whatsNew.v1';
 // 게임 탭이 받는 공통 이벤트로 보기를 고른 뒤 게임 탭으로 간다(숨은 버튼 클릭 없음).

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPlay,isPlay,recordMode,modeStats,resultLabel,playerOutcome,normalizePlay,coopKind,difficultyOptions,scenarioAttempt,coopCampaignStats} from '../records-core.js';
+import {createPlay,isPlay,recordMode,modeStats,resultLabel,playerOutcome,normalizePlay,coopKind,coopParts,normalizeCoopParts,coopDifficultyStats,difficultyOptions,scenarioAttempt,coopCampaignStats} from '../records-core.js';
 import {editRecordedPlayer} from '../record-edit.js';
 import {personalGame} from '../personal-stats.js';
 import {rivalStats} from '../social-insights.js';
@@ -136,4 +136,14 @@ test('cooperative difficulty and campaign fields are optional, validated and cla
  assert.deepEqual(difficultyOptions({name:'스피릿 아일랜드',bggId:''}),['입문','보통','어려움','최고']);
  const g={name:'글룸헤이븐',bggId:''},try1={...coop('t1',{scenario:2}),game:g,date:'2026-10-01'},try2={...coop('t2',{scenario:2}),game:g,date:'2026-10-05'},other={...coop('t3',{scenario:3}),game:g,date:'2026-10-06'};
  assert.equal(scenarioAttempt([try1,try2,other],try1),1);assert.equal(scenarioAttempt([try1,try2,other],try2),2);assert.equal(scenarioAttempt([try1,try2,other],other),1);
+});
+test('co-op item chips combine difficulty or scenario with an ending and score, and stats read the fields',()=>{
+ const players=[person('a'),person('b')],coop=(id,extra)=>play(id,players,{rule:'cooperative',cooperativeResult:'success',...extra});
+ const madness=coop('m1',{difficulty:'어려움',ending:'진엔딩',sharedScore:12}),camp=coop('c1',{scenario:4,scenarioLevel:1,ending:'배드엔딩'}),plain=coop('p1',{});
+ assert.deepEqual(coopParts(madness),['difficulty','ending','score']);assert.deepEqual(coopParts(camp),['scenario','ending']);assert.deepEqual(coopParts(plain),[]);
+ assert.deepEqual(coopParts(coop('mi',{missionAttempts:[{mission:1,result:'success'}]})),[]);
+ assert.equal(coopKind(madness),'difficulty');assert.equal(coopKind(camp),'campaign');assert.equal(coopKind(coop('s1',{ending:'진엔딩'})),'story');
+ assert.equal(coopDifficultyStats([madness,plain]).rows.length,1);assert.equal(coopDifficultyStats([madness]).best,'어려움');assert.ok(JSON.stringify(coopCampaignStats([camp])).includes('4'));
+ assert.throws(()=>coop('bad',{scenario:2,difficulty:'영웅'}));
+ assert.deepEqual(normalizeCoopParts(['ending','difficulty','scenario','x']),['scenario','ending']);assert.deepEqual(normalizeCoopParts(undefined,'campaign'),['scenario']);assert.deepEqual(normalizeCoopParts(undefined,'story'),['ending']);assert.deepEqual(normalizeCoopParts(undefined,'score'),[]);
 });

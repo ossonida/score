@@ -1,7 +1,7 @@
-import {frequencyBuckets,recordsInPeriod,summarizePeriod,yearlyCounts} from './period-stats.js?v=391';
-import {firstPlays,placeCounts,milestones,playDays,milestoneTitle,milestoneDetail} from './stats-extras.js?v=326';
-import {readIdentity} from './personal-stats.js?v=396';
-import {openRecapShare} from './recap-share.js?v=396';
+import {frequencyBuckets,recordsInPeriod,summarizePeriod,yearlyCounts} from './period-stats.js?v=405';
+import {firstPlays,placeCounts,milestones,playDays,milestoneTitle,milestoneDetail} from './stats-extras.js?v=405';
+import {readIdentity} from './personal-stats.js?v=405';
+import {openRecapShare} from './recap-share.js?v=405';
 
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
 const rangeLabel=period=>`${period.start} ~ ${period.end}`;

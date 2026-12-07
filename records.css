@@ -350,6 +350,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{min-width:0}main{m
 .coop-difficulty-options{display:flex;flex-wrap:wrap;gap:8px}
 .coop-difficulty-options button{flex:1 1 calc(50% - 4px);min-height:44px;border:1px solid #365070;border-radius:10px;background:#15253a;color:#dce9fa;font-size:14px}
 .coop-difficulty-options button[aria-pressed="true"]{border-color:#4b9cff;background:#163a6a;color:#fff;font-weight:700}
+.coop-part-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.coop-part-label{flex-basis:100%;font-size:12px;color:#a9bdd7}
+.coop-part-chip{min-height:36px;padding:0 12px;border:1px solid #365070;border-radius:999px;background:transparent;color:#aebdd1;font-size:13px;font-weight:700}
+.coop-part-chip[aria-pressed="true"]{border-color:#4b9cff;background:#163a6a;color:#fff}
+.coop-part-chip[aria-pressed="true"]::before{content:"✓ "}
+.coop-part-chip:disabled{opacity:.45}
+.coop-part-hint{flex-basis:100%;font-size:12px;color:#8197b3}
 .coop-recent-choices{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .coop-recent-choices[hidden]{display:none}
 .coop-recent-label{flex-basis:100%;font-size:12px;color:#a9bdd7}

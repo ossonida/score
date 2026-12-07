@@ -1,4 +1,4 @@
-import {gameKey} from './records-core.js?v=396';
+import {gameKey} from './records-core.js?v=405';
 
 const DAY=86400000;
 const pad=value=>String(value).padStart(2,'0');
