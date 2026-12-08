@@ -385,11 +385,11 @@ function setupRankDrag(card,handle,id,container){
 // 협력 난이도 목록·캠페인 시도 횟수는 records.js가 setCoopContext로 넘겨 줍니다.
 let coopContext={};
 let missionNamer=null,scenarioLevelOpen=false;
-// 마이티 기록(Figma 51:441 가정 규칙): 판 점수 기본 = (공약 − 12) × (노기루다 2배). 프렌드 1배, 야당 각 반대 1배, 주공은 합이 0이 되도록 (야당 수 − 1)배, 노프렌드면 야당 수배.
+// 마이티 기록(Figma 51:441): 판 점수 기본 = (공약 − 12) × (노기루다 2배) × (성공 2배, 실패 1배). 프렌드 1배, 야당 각 반대 1배, 주공은 합이 0이 되도록 (야당 수 − 1)배, 노프렌드면 야당 수배.
 const mightyTrumps=[['S','♠'],['H','♥'],['D','♦'],['C','♣']],mightyTrumpMark=trump=>trump==='none'?' 노기루다':(mightyTrumps.find(([value])=>value===trump)||[])[1]||'';
 function mightyBlankPick(){return {lead:'',friend:null,bid:13,trump:''};}
-function mightyBase(bid,trump){return (bid-12)*(trump==='none'?2:1);}
-function mightyPoints({lead,friend,bid,trump,result},ids){const base=mightyBase(bid,trump)*(result==='success'?1:-1),opponents=ids.filter(id=>id!==lead&&id!==friend),points={};for(const id of opponents)points[id]=-base;if(friend)points[friend]=base;points[lead]=base*(opponents.length-(friend?1:0));return points;}
+function mightyBase(bid,trump,result){return (bid-12)*(trump==='none'?2:1)*(result==='success'?2:1);}
+function mightyPoints({lead,friend,bid,trump,result},ids){const base=mightyBase(bid,trump,result)*(result==='success'?1:-1),opponents=ids.filter(id=>id!==lead&&id!==friend),points={};for(const id of opponents)points[id]=-base;if(friend)points[friend]=base;points[lead]=base*(opponents.length-(friend?1:0));return points;}
 function mightyTotals(rounds){const totals={};for(const round of rounds||[])for(const [id,value]of Object.entries(round.points||{}))totals[id]=(totals[id]||0)+value;return totals;}
 function mightyScoreText(value){return value>0?'+'+value:value<0?'−'+Math.abs(value):'0';}
 // 판 기록 복원: 중간에 삭제·교체된 플레이어 id가 든 판도 유지한다(저장 검증 records-core와 같은 기준).
@@ -410,8 +410,8 @@ function renderMightyControls(container){
  for(const [value,mark]of mightyTrumps)suits.append(chip(mark,pick.trump===value,()=>{pick.trump=pick.trump===value?'':value;render();},['H','D'].includes(value)?'is-red':''));bidRow.append(stepper,suits);section.append(bidRow);
  const noTrumpRow=document.createElement('div');noTrumpRow.className='mighty-no-trump';const note=document.createElement('small');note.textContent='공약 13~20 · 점수카드 20장 중 목표';noTrumpRow.append(chip('노기루다 ×2',pick.trump==='none',()=>{pick.trump=pick.trump==='none'?'':'none';render();}),note);section.append(noTrumpRow);
  field('프렌드');const friends=document.createElement('div');friends.className='mighty-chips';for(const p of players.filter(p=>p.id!==pick.lead))friends.append(chip(p.name,pick.friend===p.id,()=>{pick.friend=pick.friend===p.id?null:p.id;render();}));friends.append(chip('노프렌드',pick.friend==='',()=>{pick.friend=pick.friend===''?null:'';render();},'is-wide'));section.append(friends);
- const ready=Boolean(pick.lead)&&pick.friend!==null&&Boolean(pick.trump),base=mightyBase(pick.bid,pick.trump),actions=document.createElement('div');actions.className='coop-result-actions mission-actions';
- for(const [value,label,sign]of [['failure','실패','−'],['success','성공','+']]){const button=document.createElement('button');button.type='button';button.className='mission-'+value;button.disabled=!ready;button.setAttribute('aria-label','이번 판 '+label);const strong=document.createElement('strong');strong.textContent=label;const small=document.createElement('small');small.textContent=pick.friend===''?`주공 ${sign}${base*(n-1)}`:`주공 ${sign}${base*Math.max(1,n-3)} · 프렌드 ${sign}${base}`;button.append(strong,small);
+ const ready=Boolean(pick.lead)&&pick.friend!==null&&Boolean(pick.trump),actions=document.createElement('div');actions.className='coop-result-actions mission-actions';
+ for(const [value,label,sign]of [['failure','실패','−'],['success','성공','+']]){const button=document.createElement('button');button.type='button';button.className='mission-'+value;button.disabled=!ready;button.setAttribute('aria-label','이번 판 '+label);const strong=document.createElement('strong');strong.textContent=label;const base=mightyBase(pick.bid,pick.trump,value),small=document.createElement('small');small.textContent=pick.friend===''?`주공 ${sign}${base*(n-1)}`:`주공 ${sign}${base*Math.max(1,n-3)} · 프렌드 ${sign}${base}`;button.append(strong,small);
   button.onclick=()=>{if(!ready)return;const next={lead:pick.lead,friend:pick.friend,bid:pick.bid,trump:pick.trump,result:value};rounds.push({...next,points:mightyPoints(next,players.map(p=>p.id))});resultEntry.mightyPick=mightyBlankPick();render();};actions.append(button);}
  section.append(actions);
  const trail=document.createElement('div');trail.className='mission-trail';const trailHead=document.createElement('div');trailHead.className='mission-trail-head';const caption=document.createElement('span');caption.textContent='판 기록';const undo=document.createElement('button');undo.type='button';undo.textContent='↶ 되돌리기';undo.setAttribute('aria-label','마지막 판 되돌리기');undo.hidden=!rounds.length;undo.onclick=()=>{if(!rounds.pop())return;render();};trailHead.append(caption,undo);

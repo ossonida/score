@@ -238,14 +238,14 @@ test('mighty board picks lead, bid, trump and friend, scores zero-sum rounds, un
  const totals=()=>all().filter(n=>n.className==='mighty-total').map(n=>n.textContent),entry=a.context.resultEntry;
  assert.equal(a.get('saveScorelessPlay').disabled,true);assert.equal(a.get('saveScorelessPlay').textContent,'판 결과 선택');assert.equal(find('이번 판 성공').disabled,true);
  tap(0,'솔');find('공약 1 높이기').onclick();tap(1,'♠');assert.deepEqual(rows()[2].children.map(b=>b.textContent),['겨울','누리','퍼니','하늘','노프렌드'],'friend excludes the lead');
- tap(2,'누리');assert.equal(find('이번 판 성공').children[1].textContent,'주공 +4 · 프렌드 +2');find('이번 판 성공').onclick();
- assert.deepEqual(totals(),['+4','−2','+2','−2','−2']);assert.deepEqual(JSON.parse(JSON.stringify(entry.mightyPick)),{lead:'',friend:null,bid:13,trump:''},'picks reset after a round');
+ tap(2,'누리');assert.equal(find('이번 판 성공').children[1].textContent,'주공 +8 · 프렌드 +4','success doubles');assert.equal(find('이번 판 실패').children[1].textContent,'주공 −4 · 프렌드 −2');find('이번 판 성공').onclick();
+ assert.deepEqual(totals(),['+8','−4','+4','−4','−4']);assert.deepEqual(JSON.parse(JSON.stringify(entry.mightyPick)),{lead:'',friend:null,bid:13,trump:''},'picks reset after a round');
  tap(0,'퍼니');tap(1,'♦');tap(2,'노프렌드');find('이번 판 실패').onclick();
- assert.deepEqual(totals(),['+5','−1','+3','−6','−1']);
+ assert.deepEqual(totals(),['+9','−3','+5','−8','−3']);
  for(const round of entry.mightyRounds)assert.equal(Object.values(round.points).reduce((x,y)=>x+y,0),0);
  const chips=all().filter(n=>String(n.className).split(' ').includes('mission-chip')).map(n=>n.textContent);assert.deepEqual(chips,['1판 · 솔+누리 14♠ ✓','2판 · 퍼니 노프렌드 13♦ ✗']);
  assert.equal(a.get('saveScorelessPlay').disabled,false);assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 2판');assert.equal(a.get('scorelessBoardMode').textContent,'마이티 기록');
- find('마지막 판 되돌리기').onclick();assert.deepEqual(totals(),['+4','−2','+2','−2','−2']);
+ find('마지막 판 되돌리기').onclick();assert.deepEqual(totals(),['+8','−4','+4','−4','−4']);
 });
 test('players added during a result entry land where the current mode shows them',()=>{
  const {context}=fixture('team');
