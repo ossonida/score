@@ -231,21 +231,38 @@ test('role mode toggles the hidden side, opens the editor on long press, and kee
  names().children[1].value='첩자';names().children[1].onchange();assert.equal(context.resultEntry.roleSides[1].name,"시민");
 });
 test('mighty board picks lead, bid, trump and friend, scores zero-sum rounds, undoes and updates the save CTA',()=>{
- const a=fixture('coop');a.context.players.push({id:'d1',name:'하늘',color:'#e86b70',score:null});vm.runInContext(between('// 마이티 기록(Figma','function renderResultBoard'),a.context);
+ const a=fixture('coop');a.context.players.push({id:'d1',name:'하늘',color:'#e86b70',score:null});vm.runInContext(between('// 마이티 기록(설명서','function renderResultBoard'),a.context);
  Object.assign(a.context.resultEntry,{mode:'mighty',mightyRounds:[],mightyPick:vm.runInContext('mightyBlankPick()',a.context)});a.context.render();
  const all=()=>{const list=[];const visit=n=>{list.push(n);for(const child of n.children||[])visit(child);};visit(a.get('cards'));return list;};
  const rows=()=>all().filter(n=>String(n.className).split(' ').includes('mighty-chips')),tap=(row,text)=>rows()[row].children.find(b=>b.textContent===text).onclick(),find=label=>all().find(n=>n.attributes?.['aria-label']===label);
  const totals=()=>all().filter(n=>n.className==='mighty-total').map(n=>n.textContent),entry=a.context.resultEntry;
- assert.equal(a.get('saveScorelessPlay').disabled,true);assert.equal(a.get('saveScorelessPlay').textContent,'판 결과 선택');assert.equal(find('이번 판 성공').disabled,true);
- tap(0,'솔');find('공약 1 높이기').onclick();tap(1,'♠');assert.deepEqual(rows()[2].children.map(b=>b.textContent),['겨울','누리','퍼니','하늘','노프렌드'],'friend excludes the lead');
- tap(2,'누리');assert.equal(find('이번 판 성공').children[1].textContent,'주공 +8 · 프렌드 +4','success doubles');assert.equal(find('이번 판 실패').children[1].textContent,'주공 −4 · 프렌드 −2');find('이번 판 성공').onclick();
- assert.deepEqual(totals(),['+8','−4','+4','−4','−4']);assert.deepEqual(JSON.parse(JSON.stringify(entry.mightyPick)),{lead:'',friend:null,bid:13,trump:''},'picks reset after a round');
- tap(0,'퍼니');tap(1,'♦');tap(2,'노프렌드');find('이번 판 실패').onclick();
- assert.deepEqual(totals(),['+9','−3','+5','−8','−3']);
+ assert.equal(a.get('saveScorelessPlay').disabled,true);assert.equal(a.get('saveScorelessPlay').textContent,'판 결과 선택');
+ const up=(label,times)=>{for(let i=0;i<times;i++)find(label).onclick();},record=()=>find('이번 판 기록'),preview=()=>[record().children[0].textContent,record().children[1].textContent];
+ assert.equal(record().disabled,true);
+ // 설명서 예: 스페이드 15, 프렌드, 16점 → 주공 6×2, 프렌드 6, 야당 각 −6
+ tap(0,'솔');up('공약 1 높이기',2);tap(1,'♠');assert.deepEqual(rows()[2].children.map(b=>b.textContent),['겨울','누리','퍼니','하늘','노프렌드'],'friend excludes the lead');
+ tap(2,'누리');assert.deepEqual(preview(),['성공','주공 +30 · 프렌드 +15'].map((v,i)=>i?'주공 +10 · 프렌드 +5':v),'team points start at the bid');
+ up('여당 득점 1 높이기',1);assert.deepEqual(preview(),['성공','주공 +12 · 프렌드 +6']);record().onclick();
+ assert.deepEqual(totals(),['+12','−6','+6','−6','−6']);assert.deepEqual(JSON.parse(JSON.stringify(entry.mightyPick)),{lead:'',friend:null,bid:13,trump:'',taken:null,out:''},'picks reset after a round');
+ // 설명서 예2: 클로버 14 노프렌드, 14점 → 4를 8배(32), 야당 각 −8
+ tap(0,'퍼니');up('공약 1 높이기',1);tap(1,'♣');tap(2,'노프렌드');assert.deepEqual(preview(),['성공','주공 +32']);record().onclick();
+ assert.deepEqual(totals(),['+4','−14','−2','+26','−14']);
+ // 설명서 패배 예2: 다이아 17, 9점(백런) → 8의 2배 16, 주공 −32, 프렌드 −16
+ tap(0,'하늘');up('공약 1 높이기',4);tap(1,'♦');tap(2,'겨울');up('여당 득점 1 낮추기',8);assert.deepEqual(preview(),['실패 · 백런','주공 −32 · 프렌드 −16']);
+ up('여당 득점 1 높이기',3);assert.deepEqual(preview(),['실패','주공 −10 · 프렌드 −5'],'no back run above 10');up('여당 득점 1 낮추기',3);record().onclick();
+ assert.deepEqual(totals(),['+20','−30','+14','+42','−46']);
+ // 런·노기루다·노프렌드 중복: 공약 20 노기루다 노프렌드 20점 → 10×2×2×2=80, 주공 4배
+ tap(0,'솔');up('공약 1 높이기',7);find('공약 1 높이기').disabled||assert.fail('bid tops at 20');all().find(n=>n.textContent==='노기루다 ×2').onclick();tap(2,'노프렌드');assert.deepEqual(preview(),['성공 · 런','주공 +320']);
+ up('공약 1 낮추기',9);assert.equal(find('공약 1 낮추기').disabled,true,'bid floor is 11');
  for(const round of entry.mightyRounds)assert.equal(Object.values(round.points).reduce((x,y)=>x+y,0),0);
- const chips=all().filter(n=>String(n.className).split(' ').includes('mission-chip')).map(n=>n.textContent);assert.deepEqual(chips,['1판 · 솔+누리 14♠ ✓','2판 · 퍼니 노프렌드 13♦ ✗']);
- assert.equal(a.get('saveScorelessPlay').disabled,false);assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 2판');assert.equal(a.get('scorelessBoardMode').textContent,'마이티 기록');
- find('마지막 판 되돌리기').onclick();assert.deepEqual(totals(),['+8','−4','+4','−4','−4']);
+ const chips=all().filter(n=>String(n.className).split(' ').includes('mission-chip')).map(n=>n.textContent);assert.deepEqual(chips,['1판 · 솔+누리 15♠ ✓','2판 · 퍼니 노프렌드 14♣ ✓','3판 · 하늘+겨울 17♦ ✗']);
+ assert.equal(a.get('saveScorelessPlay').disabled,false);assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 3판');assert.equal(a.get('scorelessBoardMode').textContent,'마이티 기록');
+ find('마지막 판 되돌리기').onclick();assert.deepEqual(totals(),['+4','−14','−2','+26','−14']);
+ // 6인: 쉬는 사람은 점수 없음 · 4인: 가상 플레이어 자리
+ const points=(round,ids)=>JSON.parse(JSON.stringify(a.context.mightyPoints(round,ids)));
+ assert.deepEqual(points({lead:'a',friend:'b',bid:15,trump:'S',taken:16,out:'f'},['a','b','c','d','e','f']),{c:-6,d:-6,e:-6,b:6,a:12});
+ assert.deepEqual(points({lead:'a',friend:'_virtual',bid:15,trump:'S',taken:16},['a','b','c','d']),{b:-6,c:-6,d:-6,a:12});
+ assert.deepEqual(points({lead:'a',friend:'',bid:15,trump:'none',taken:13},['a','b','c','d']),{b:2,c:2,d:2,a:-8},'no-trump does not double a loss');
 });
 test('players added during a result entry land where the current mode shows them',()=>{
  const {context}=fixture('team');
@@ -259,7 +276,7 @@ test('players added during a result entry land where the current mode shows them
 });
 
 test('tichu board shows big team totals, one row per player for calls and first out, card slider, 1-2 finish, undo and substitutes',()=>{
- const a=fixture('coop');a.context.players.splice(3,1,{id:'d1',name:'하늘',color:'#e86b70',score:null});vm.runInContext(between('// 마이티 기록(Figma','function renderResultBoard'),a.context);
+ const a=fixture('coop');a.context.players.splice(3,1,{id:'d1',name:'하늘',color:'#e86b70',score:null});vm.runInContext(between('// 마이티 기록(설명서','function renderResultBoard'),a.context);
  Object.assign(a.context.resultEntry,{mode:'tichu',tichuRounds:[],tichuTeams:null,tichuPick:vm.runInContext('tichuBlankPick()',a.context)});a.context.render();
  const all=()=>{const list=[];const visit=n=>{list.push(n);for(const child of n.children||[])visit(child);};visit(a.get('cards'));return list;};
  const find=label=>all().find(n=>n.attributes?.['aria-label']===label),cls=c=>all().filter(n=>String(n.className).split(' ').includes(c));
@@ -289,5 +306,5 @@ test('tichu board shows big team totals, one row per player for calls and first 
  const ids=['a1','a2','b1','e1'],pick=(fn,value)=>JSON.parse(JSON.stringify(a.context[fn](value,ids)));
  assert.deepEqual(pick('restoredTichuPick',{calls:{a1:'grand',gone:'tichu',a2:'big'},first:'a2',oneTwo:true,cards:65}),{calls:{a1:'grand'},first:'a2',oneTwo:true,cards:65},'an unrecorded pick survives a reload');
  assert.deepEqual(pick('restoredTichuPick',{calls:[],first:'gone',oneTwo:true,cards:72}),{calls:{},first:'',oneTwo:false,cards:50},'invalid parts fall back to blank');assert.deepEqual(pick('restoredTichuPick',null),{calls:{},first:'',oneTwo:false,cards:50});
- assert.deepEqual(pick('restoredMightyPick',{lead:'a1',friend:'a1',bid:15,trump:'H'}),{lead:'a1',friend:null,bid:15,trump:'H'});assert.deepEqual(pick('restoredMightyPick',{lead:'b1',friend:'',bid:30,trump:'X'}),{lead:'b1',friend:'',bid:13,trump:''});
+ assert.deepEqual(pick('restoredMightyPick',{lead:'a1',friend:'a1',bid:15,trump:'H'}),{lead:'a1',friend:null,bid:15,trump:'H',taken:null,out:''});assert.deepEqual(pick('restoredMightyPick',{lead:'a1',friend:'_virtual',bid:11,trump:'S',taken:7,out:'b1'}),{lead:'a1',friend:'_virtual',bid:11,trump:'S',taken:7,out:''},'4 players keep the virtual friend, no sitter');assert.deepEqual(pick('restoredMightyPick',{lead:'b1',friend:'',bid:30,trump:'X'}),{lead:'b1',friend:'',bid:13,trump:'',taken:null,out:''});
 });

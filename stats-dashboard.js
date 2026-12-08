@@ -1,5 +1,5 @@
-import {renderPersonalGame} from './personal-dashboard.js?v=405';
-import {summarizeStats} from './stats-insights.js?v=405';
+import {renderPersonalGame} from './personal-dashboard.js?v=406';
+import {summarizeStats} from './stats-insights.js?v=406';
 const element=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const number=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:2});
 export function renderStatsDashboard(container,records,today,onOpen,selectedGame=false,options={}){

@@ -1,4 +1,4 @@
-import {recordMode,modeLabels,modeStats,resultLabel,winnerIds,missionSummary,gameKey,coopKind,coopParts,coopDifficultyStats,coopCampaignStats} from './records-core.js?v=405';
+import {recordMode,modeLabels,modeStats,resultLabel,winnerIds,missionSummary,gameKey,coopKind,coopParts,coopDifficultyStats,coopCampaignStats} from './records-core.js?v=406';
 import {missionName,missionRange} from './mission-names.js?v=5';
 import {formatDuration} from './turn-timer-core.js?v=294';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};

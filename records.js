@@ -1,42 +1,42 @@
-import {renderRecordParticipants,renderModeStats,renderTurnTimerSummary} from './record-view.js?v=405';
-import {recordMode,modeLabels} from './records-core.js?v=405';
+import {renderRecordParticipants,renderModeStats,renderTurnTimerSummary} from './record-view.js?v=406';
+import {recordMode,modeLabels} from './records-core.js?v=406';
 import {missionName} from './mission-names.js?v=5';
-import {readGameLibrary,removeLibraryGame,gameCollectionView,libraryDeleteBlock} from './game-library.js?v=405';
+import {readGameLibrary,removeLibraryGame,gameCollectionView,libraryDeleteBlock} from './game-library.js?v=406';
 import {enhanceGamePicker} from './game-picker.js?v=309';
-import {editRecordedPlayer,removeRecordedPlayer,setRecordExpansions} from './record-edit.js?v=405';
-import {createExpansionPicker,expansionChoices,expansionLabel,lastExpansions} from './expansion-picker.js?v=405';
+import {editRecordedPlayer,removeRecordedPlayer,setRecordExpansions} from './record-edit.js?v=406';
+import {createExpansionPicker,expansionChoices,expansionLabel,lastExpansions} from './expansion-picker.js?v=406';
 import {enrichGames} from './bgg-details-client.js?v=312';
-import {renderOverview,renderStatsSample,renderGameLeaderboard,renderGameOpponents,renderPeriodOpponents,renderPersonView,renderGameExpansions,withParticle} from './overview-dashboard.js?v=405';
-import {personStats} from './social-insights.js?v=405';
-import {countSessions,isPartyPlay} from './stats-extras.js?v=405';
+import {renderOverview,renderStatsSample,renderGameLeaderboard,renderGameOpponents,renderPeriodOpponents,renderPersonView,renderGameExpansions,withParticle} from './overview-dashboard.js?v=406';
+import {personStats} from './social-insights.js?v=406';
+import {countSessions,isPartyPlay} from './stats-extras.js?v=406';
 import {setProAccount,applyCloudPro,isPro,markProLock} from './pro-access.js?v=339';
 import {openPeopleFilter,peopleLabel} from './people-filter.js?v=389';
 import {openProSheet} from './pro-sheet.js?v=1';
-import {renderStoryStats} from './story-stats.js?v=405';
-import {recapData,createRecapSet} from './recap-share.js?v=405';
+import {renderStoryStats} from './story-stats.js?v=406';
+import {recapData,createRecapSet} from './recap-share.js?v=406';
 import {readPlacePrefs,placeSuggestions} from './places.js?v=8';
-import {renderGameTitle} from './personal-dashboard.js?v=405';
+import {renderGameTitle} from './personal-dashboard.js?v=406';
 import {collectionMenu,tierPicker} from './collection-menu.js?v=7';
 import {GAME_TIERS,readGameTiers,setGameTier,tierInfo} from './game-tiers.js?v=2';
 import {restorablePlay} from './bgg-restore.js?v=1';
-import {latestPlayDate} from './stats-overview.js?v=405';
+import {latestPlayDate} from './stats-overview.js?v=406';
 import {gameImageUrl,renderGameArtwork,rememberGameImages} from './game-artwork.js?v=312';
-import {isAutomatic,savingPlayers,withSelf,selectedSelf,rememberIdentity,savedPlayerChoices} from './player-memory.js?v=405';
-import {readIdentity,meIn,personalRecordIds,hasPendingIdentity,syncIdentity,nameKey} from './personal-stats.js?v=405';
-import {renderStatsDashboard} from './stats-dashboard.js?v=405';
-import {customPeriod,periodForPreset,periodForStep,recordsInPeriod} from './period-stats.js?v=405';
-import {renderPeriodDashboard} from './period-dashboard.js?v=405';
-import {mergeImported} from './data-transfer.js?v=405';
+import {isAutomatic,savingPlayers,withSelf,selectedSelf,rememberIdentity,savedPlayerChoices} from './player-memory.js?v=406';
+import {readIdentity,meIn,personalRecordIds,hasPendingIdentity,syncIdentity,nameKey} from './personal-stats.js?v=406';
+import {renderStatsDashboard} from './stats-dashboard.js?v=406';
+import {customPeriod,periodForPreset,periodForStep,recordsInPeriod} from './period-stats.js?v=406';
+import {renderPeriodDashboard} from './period-dashboard.js?v=406';
+import {mergeImported} from './data-transfer.js?v=406';
 import {searchLocalGames,resolveGame,matchGameRecords,searchableGameGroups,starterGames} from './game-catalog.js?v=309';
 import {hasHangul,readGameAliases,rememberGameAlias,withAliasMatches} from './game-aliases.js?v=309';
 import {isScoreGame,scoreGame,scoreGameType,scoreGames} from './score-games.js?v=168';
 // 영어 화면: 기본 목록의 한글 별칭과 Score 자체 게임 이름을 영어 이름으로 보이게 번역 사전에 더한다.
 if(window.ScoreI18n?.addNames)window.ScoreI18n.addNames([...starterGames.flatMap(g=>g.aliases.map(alias=>[alias,g.name])),...scoreGames.flatMap(g=>{const en=g.aliases.find(alias=>!/[가-힣]/.test(alias));return en?[g.name,...g.aliases].map(name=>[name,en]):[];})]);
 import {metadata,domainLabels,gameNames} from './bgg-metadata.js?v=309';
-import {createPlay,isPlay,gameKey,winnerIds,gameStats,normalizePlay,validMissionAttempts,missionSummary,coopKind as playCoopKind,coopParts as playCoopParts,coopPartLabels,normalizeCoopParts,difficultyOptions,scenarioAttempt,validScenario,validScenarioLevel} from './records-core.js?v=405';
-import * as cloudApi from './cloud-records.js?v=405';
+import {createPlay,isPlay,gameKey,winnerIds,gameStats,normalizePlay,validMissionAttempts,missionSummary,coopKind as playCoopKind,coopParts as playCoopParts,coopPartLabels,normalizeCoopParts,difficultyOptions,scenarioAttempt,validScenario,validScenarioLevel} from './records-core.js?v=406';
+import * as cloudApi from './cloud-records.js?v=406';
 import {readStoredJson,writeStoredJson} from './stored-json.js?v=171';
-import {cloudConfigured,connectCloud,login,logout,loadCloud,saveCloud,deleteCloud,idToken,loadCloudIdentity,loadCloudPro,saveCloudIdentity,rememberedUid,rememberUid,rememberedLabel,mobileDevice} from './cloud-records.js?v=405';
+import {cloudConfigured,connectCloud,login,logout,loadCloud,saveCloud,deleteCloud,idToken,loadCloudIdentity,loadCloudPro,saveCloudIdentity,rememberedUid,rememberUid,rememberedLabel,mobileDevice} from './cloud-records.js?v=406';
 import {bggSearchUrl} from './firebase-config.js?v=64';
 import {GAME_SEARCH_CONTEXTS,bggWebSearchUrl,searchBggGames,searchErrorText} from './game-search.js?v=309';
 const $=id=>document.getElementById(id), api=window.ScoreCounter;
@@ -289,7 +289,7 @@ function newerPlay(a,b){return !b||a.date.localeCompare(b.date)>0||a.date===b.da
 function coopStartFor(game){const target=game?.name?gameKey(resolveGame(game,records)):'';let latest=null,latestMission=null;if(target)for(const play of records){if(play.rule!=='cooperative'||gameKey(play.game)!==target)continue;if(newerPlay(play,latest))latest=play;if(Array.isArray(play.missionAttempts)&&play.missionAttempts.length&&newerPlay(play,latestMission))latestMission=play;}const {game:_game,...choice}=latest?coopChoiceFrom(latest):{mission:false,parts:game&&difficultyOptions(game)!==difficultyOptions(null)?['difficulty']:[]};return {...choice,missionStart:latestMission?missionSummary(latestMission.missionAttempts).next:1};}
 function coopRecentChoices(){const latest=new Map();for(const play of records){if(play.rule!=='cooperative')continue;const key=gameKey(play.game);if(newerPlay(play,latest.get(key)))latest.set(key,play);}return [...latest.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt)).slice(0,3).map(coopChoiceFrom);}
 function renderCoopRecent(){const box=$('scorelessCoopRecent'),choices=coopRecentChoices();box.replaceChildren();box.hidden=!choices.length;if(!choices.length)return;box.append(node('span','최근 협력 게임 이어서 기록','coop-recent-label'));for(const choice of choices){const detail=choice.mission?`미션별 · ${missionName(choice.game,choice.missionStart)}부터`:choice.parts.map(part=>part==='scenario'?`시나리오 ${choice.scenario}${choice.scenarioLevel!==undefined?` · 레벨 ${choice.scenarioLevel}`:''}`:part==='difficulty'?choice.difficulty:coopPartLabels[part]).join(' · ');const button=node('button',`${choice.game.name}${detail?' · '+detail:''}`,'mission-resume-chip');button.type='button';button.onclick=()=>chooseScorelessMode('coop',null,choice);box.append(button);}}
-function showScorelessBoard(mode,{navigate=true}={}){const activeEntry=api.getResultEntry(),missionMode=mode==='coop'&&Array.isArray(activeEntry?.missionAttempts),modeLabel=mode==='tichu'?'티츄 기록':mode==='mighty'?'마이티 기록':mode==='win'?'개인전 승패 기록':mode==='team'?(activeEntry?.mystery?'추리 기록':activeEntry?.roleSides?'역할전 기록':'팀전 승패 기록'):mode==='rank'?'순위 기록':missionMode?'협력 미션 기록':'협력 기록';updateCoopContext();$('scorelessBoardTitle').textContent=(pendingScoreless.game?.name?pendingScoreless.game.name+' · '+pendingScoreless.date:modeLabel)+(scorelessSeries?' · '+(scorelessSeries.saved+1)+'판째':'');$('scorelessBoardMode').textContent=mode==='mighty'||mode==='tichu'?modeLabel:missionMode?modeLabel+' · '+missionName(pendingScoreless?.game,api.getResultEntry().missionCurrent):mode==='coop'?modeLabel+' · '+(api.getResultEntry()?.cooperativeResult==='success'?'성공':api.getResultEntry()?.cooperativeResult==='failure'?'실패':'결과 선택'):`${modeLabel} · ${mode==='rank'?scorelessPlayers.length:0}/${mode==='team'?scorelessTeams.length:scorelessPlayers.length}`;$('scorelessBoardHint').textContent=mode==='tichu'?'판마다 티츄 선언·1등·원투·카드 점수를 고르고 판 기록을 누르세요. 팀 점수는 자동으로 누적됩니다.':mode==='mighty'?'판마다 주공·공약·기루다·프렌드를 고르고 성공·실패를 누르세요. 점수는 자동으로 누적됩니다.':mode==='win'?'이름을 누르면 수정·삭제할 수 있습니다. 각 플레이어의 결과를 선택하세요.':mode==='team'?'팀별 승리·무승부·패배를 선택하세요. 플레이어 이름을 누르면 수정·삭제할 수 있습니다.':mode==='rank'?'현재 위에서부터 1위입니다. 오른쪽 손잡이를 누른 채 위아래로 옮겨 순위를 바꾸세요.':missionMode?'플레이하며 미션마다 성공·실패를 누르세요. 성공하면 다음 미션으로 넘어갑니다.':'경기 전체의 성공·실패를 선택하세요. 공동 점수는 선택 사항입니다.';$('scorelessBoardError').textContent='';renderMissionResume();$('scorelessBoardPanel').hidden=false;close('scorelessSetupDialog');if(navigate)location.hash='home';updateButtons();if(navigate)$('scorelessBoardPanel').focus({preventScroll:true});}
+function showScorelessBoard(mode,{navigate=true}={}){const activeEntry=api.getResultEntry(),missionMode=mode==='coop'&&Array.isArray(activeEntry?.missionAttempts),modeLabel=mode==='tichu'?'티츄 기록':mode==='mighty'?'마이티 기록':mode==='win'?'개인전 승패 기록':mode==='team'?(activeEntry?.mystery?'추리 기록':activeEntry?.roleSides?'역할전 기록':'팀전 승패 기록'):mode==='rank'?'순위 기록':missionMode?'협력 미션 기록':'협력 기록';updateCoopContext();$('scorelessBoardTitle').textContent=(pendingScoreless.game?.name?pendingScoreless.game.name+' · '+pendingScoreless.date:modeLabel)+(scorelessSeries?' · '+(scorelessSeries.saved+1)+'판째':'');$('scorelessBoardMode').textContent=mode==='mighty'||mode==='tichu'?modeLabel:missionMode?modeLabel+' · '+missionName(pendingScoreless?.game,api.getResultEntry().missionCurrent):mode==='coop'?modeLabel+' · '+(api.getResultEntry()?.cooperativeResult==='success'?'성공':api.getResultEntry()?.cooperativeResult==='failure'?'실패':'결과 선택'):`${modeLabel} · ${mode==='rank'?scorelessPlayers.length:0}/${mode==='team'?scorelessTeams.length:scorelessPlayers.length}`;$('scorelessBoardHint').textContent=mode==='tichu'?'판마다 티츄 선언·1등·원투·카드 점수를 고르고 판 기록을 누르세요. 팀 점수는 자동으로 누적됩니다.':mode==='mighty'?'판마다 주공·공약·기루다·프렌드·여당 득점을 고르고 판 기록을 누르세요. 점수는 자동으로 누적됩니다.':mode==='win'?'이름을 누르면 수정·삭제할 수 있습니다. 각 플레이어의 결과를 선택하세요.':mode==='team'?'팀별 승리·무승부·패배를 선택하세요. 플레이어 이름을 누르면 수정·삭제할 수 있습니다.':mode==='rank'?'현재 위에서부터 1위입니다. 오른쪽 손잡이를 누른 채 위아래로 옮겨 순위를 바꾸세요.':missionMode?'플레이하며 미션마다 성공·실패를 누르세요. 성공하면 다음 미션으로 넘어갑니다.':'경기 전체의 성공·실패를 선택하세요. 공동 점수는 선택 사항입니다.';$('scorelessBoardError').textContent='';renderMissionResume();$('scorelessBoardPanel').hidden=false;close('scorelessSetupDialog');if(navigate)location.hash='home';updateButtons();if(navigate)$('scorelessBoardPanel').focus({preventScroll:true});}
 function chooseScorelessMode(mode,preparedPlayers=null,{mission=false,parts=[],game=null,difficulty,scenario,scenarioLevel,missionStart=1,roleSides,mystery=false}={}){try{checkScorelessContext();scorelessSeries=null;const entry=api.getResultEntry?.();if(entry?.mode===mode&&Array.isArray(entry.missionAttempts)===mission&&!preparedPlayers&&!game){close('scorelessSetupDialog');return;}if(game)pendingScoreless={...pendingScoreless,game};if(entry)stopScorelessBoard({preserveNames:!preparedPlayers});if(preparedPlayers)scorelessPlayers=preparedPlayers.map(person=>({...person}));if(mode!=='team')scorelessTeams=[];scorelessMode=mode;api.startResultEntry(scorelessPlayers,mode,{mission,missionStart,parts,difficulty,scenario,scenarioLevel,roleSides,mystery});scorelessBoardActive=true;scorelessStep='board';showScorelessBoard(mode);persistScorelessDraft('board');}catch(error){message('scorelessSetupError',error);}}
 function restoreScorelessDraft(){const draft=readScorelessDraft();if(!draft)return false;try{pendingScoreless={...draft.config,source:draft.source,context:{key:key(),epoch:accountEpoch}};scorelessSeries=draft.series;scorelessSelectedPlayers=new Set(draft.selected);scorelessPlayerSignature=draft.signature;scorelessPlayers=draft.players;scorelessMode=draft.mode;scorelessTeams=draft.mode==='team'?[...new Map(draft.players.map(person=>[person.teamId,{id:person.teamId,name:person.teamName}])).values()]:[];scorelessStep=draft.step;setScorelessCount(draft.count);renderScorelessPlayerChoices();$('scorelessSetupGame').textContent=pendingScoreless.game?.name?pendingScoreless.game.name+' · '+pendingScoreless.date:'';if(draft.step==='board'){scorelessBoardActive=true;api.restoreResultEntry(draft.players,draft.mode,{cooperativeResult:draft.cooperativeResult,sharedScore:draft.sharedScore,missionAttempts:draft.missionAttempts,missionCurrent:draft.missionCurrent,coopParts:draft.coopParts,difficulty:draft.difficulty,scenario:draft.scenario,scenarioLevel:draft.scenarioLevel,ending:draft.ending,roleSides:draft.roleSides,mystery:draft.mystery,mightyRounds:draft.mightyRounds,mightyPick:draft.mightyPick,tichuRounds:draft.tichuRounds,tichuTeams:draft.tichuTeams,tichuPick:draft.tichuPick});showScorelessBoard(draft.mode,{navigate:false});if(draft.saved)api.markSaved?.();persistScorelessDraft('board');}else{scorelessBoardActive=false;$('scorelessBoardPanel').hidden=true;showScorelessStep(draft.step);if(!location.hash||location.hash==='#home')show('scorelessSetupDialog');}return true;}catch{scorelessBoardActive=false;api.endResultEntry?.();pendingScoreless=null;scorelessPlayers=[];scorelessTeams=[];scorelessSelectedPlayers=new Set();scorelessPlayerSignature='';clearScorelessDraft();return false;}}
 function stopScorelessBoard({preserveNames=false}={}){scorelessSeries=null;const entry=api.getResultEntry?.();if(preserveNames&&entry)scorelessPlayers=entry.players.map(person=>{const next={...person,score:null};delete next.winner;delete next.draw;delete next.rank;return next;});scorelessBoardActive=false;api.endResultEntry?.();$('scorelessBoardPanel').hidden=true;$('scorelessBoardError').textContent='';updateButtons();}
@@ -617,7 +617,7 @@ window.ScoreRecords={
  // 계정 삭제: 클라우드·BGG 연결·로그인 계정을 지운 뒤 로그아웃하고 이 기기의 그 계정 저장값을 정리한다(로그인 전 기록은 남김).
  deleteAccount:async(context,step,{account=true}={})=>{
   const uid=scopeUid();if(!uid||context.key!==key()||context.epoch!==accountEpoch)throw Error('계정이 변경됐습니다. 다시 시도해주세요.');
-  const {deleteAccountData}=await import('./account-delete.js?v=405');const removed=await deleteAccountData(uid,step,{account});
+  const {deleteAccountData}=await import('./account-delete.js?v=406');const removed=await deleteAccountData(uid,step,{account});
   try{await logout();}catch{}
   for(const name of Object.keys(localStorage))if(name.includes(uid))localStorage.removeItem(name);
   if(localStorage.getItem('score.lastUser.v1')===uid)localStorage.removeItem('score.lastUser.v1');return removed;

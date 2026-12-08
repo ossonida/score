@@ -1,14 +1,14 @@
-import {gameKey,winnerIds,missionSummary,coopKind,scenarioAttempt} from './records-core.js?v=405';
+import {gameKey,winnerIds,missionSummary,coopKind,scenarioAttempt} from './records-core.js?v=406';
 import {metadata,bggId,gameNames} from './bgg-metadata.js?v=309';
 import {scoreGameType,scoreGames} from './score-games.js?v=168';
 import {missionCleared,missionName,missionRange} from './mission-names.js?v=5';
 import {gameImageUrl,safeGameImage,coverCrop} from './game-artwork.js?v=312';
-import {attendanceCount,latestPlayDate,fixedTypes,strategyEvenCoop,fixedGameId} from './stats-overview.js?v=405';
-import {nameKey} from './personal-stats.js?v=405';
+import {attendanceCount,latestPlayDate,fixedTypes,strategyEvenCoop,fixedGameId} from './stats-overview.js?v=406';
+import {nameKey} from './personal-stats.js?v=406';
 import {bggSearchUrl} from './firebase-config.js?v=64';
 import {starterGames,koreanGameName} from './game-catalog.js?v=309';
-import {summarizeStats} from './stats-insights.js?v=405';
-import {firstPlays,placeCounts,milestones} from './stats-extras.js?v=405';
+import {summarizeStats} from './stats-insights.js?v=406';
+import {firstPlays,placeCounts,milestones} from './stats-extras.js?v=406';
 
 const WIDTH=1080,HEIGHT=1350,MAX_COVERS=6,SIDE_COVERS=12,CLOSE_GAP=3;
 const catalogById=new Map(starterGames.map(game=>[String(game.id),game]));

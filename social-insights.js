@@ -1,6 +1,6 @@
-import {gameKey,winnerIds,recordMode,playerOutcome,sameSide,scoreSides} from './records-core.js?v=405';
-import {meIn,nameKey,personalRecordIds} from './personal-stats.js?v=405';
-import {latestPlayDate} from './stats-overview.js?v=405';
+import {gameKey,winnerIds,recordMode,playerOutcome,sameSide,scoreSides} from './records-core.js?v=406';
+import {meIn,nameKey,personalRecordIds} from './personal-stats.js?v=406';
+import {latestPlayDate} from './stats-overview.js?v=406';
 const scored=p=>typeof p.score==='number'&&Number.isFinite(p.score);
 export function recentHighlights(records,profile){
  const day=latestPlayDate(records),recent=records.filter(p=>p.date===day),bests=personalRecordIds(records,profile);
