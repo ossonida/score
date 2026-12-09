@@ -359,8 +359,8 @@ function dictionary(){return /*<dict>*/{
 "펀딩 게임":"Preorders",
 "플레이":"Plays",
 "플레이하기":"Play",
-"이 게임 기록 시작":"Start recording this game",
-"진행 중인 기록이 있습니다. 저장하거나 기록 취소 후 시작해주세요.":"A record is in progress. Save or cancel it first.",
+
+
 "회":"×",
 "BGG 플레이":"BGG plays",
 "아직 플레이 기록이 없습니다.":"No plays yet.",
@@ -400,8 +400,8 @@ function dictionary(){return /*<dict>*/{
 "검색 서버에 연결하지 못했습니다.":"Couldn't reach the search server.",
 "결과가 없습니다. 영문명으로도 검색해보세요.":"No results. Try another name.",
 "검색 응답이 늦습니다. 다시 검색해주세요.":"Search is slow. Please search again.",
-"기존 목록에서 선택할 수 있습니다.":"You can pick from the existing list.",
-"자동 저장 완료":"Auto-saved",
+
+
 "브라우저 저장 공간을 사용할 수 없습니다":"Browser storage is unavailable",
 "브라우저 저장 공간을 사용할 수 없어 점수가 저장되지 않습니다.":"Browser storage is unavailable, so scores aren't being saved.",
 "각 팀에는 플레이어가 한 명 이상 있어야 합니다.":"Each team needs at least one player.",
@@ -512,7 +512,7 @@ function dictionary(){return /*<dict>*/{
 "랜덤 플레이어 한 명 추가":"Add a random player",
 "플레이어 결과":"Player results",
 "플레이어 점수":"Player scores",
-"이름은 수정 · 점수는 직접 입력 · 왼쪽으로 밀면 삭제":"Tap a name to edit · type scores · swipe left to delete",
+
 "점수 입력":"Keep score",
 "게임 먼저 선택":"Pick a game first",
 "수정 · 삭제":"Edit · Delete",
@@ -651,7 +651,7 @@ function dictionary(){return /*<dict>*/{
 "성공·실패 기록 · 시나리오·난이도·결말·점수는 필요할 때 켜기":"Win or lose · turn on scenario, difficulty, ending or score when needed","기록할 항목":"What to record","결말":"Ending","미션별":"By mission","미션 시도를 기록해서 항목을 바꿀 수 없어요":"Mission attempts are recorded, so items can't change","{0} 결말":"{0} ending",
 "주공·공약·프렌드 · 점수 자동 누적":"Declarer, bid, friend · scores add up automatically",
 "인원 다시 선택":"Change players",
-"성공·실패·점수형":"Success/fail & score",
+
 
 "미션형":"Missions",
 
@@ -693,7 +693,7 @@ function dictionary(){return /*<dict>*/{
 "현재 점수판을 비우고 {0}(으)로 시작할까요? 저장한 경기 기록은 유지됩니다.":"Clear the current board and start {0}? Saved plays are kept.",
 "기존 플레이어를 고르거나 추가할 인원을 1명 이상 정해주세요. 최대 100명까지입니다.":"Pick existing players or add at least 1 more. Up to 100 players.",
 "앱을 홈화면에 추가":"Add app to Home screen",
-"플레이어 전체 리셋":"Reset all players",
+
 "가져온 BGG 정보":"Imported BGG data",
 "개인정보":"Privacy",
 "이용 분석 안내":"Usage analytics notice",
@@ -1112,7 +1112,7 @@ function dictionary(){return /*<dict>*/{
 "보드게임":"Board games",
 "홀덤":"Hold'em",
 "저장하기":"Save",
-"경기 기록 저장":"Save play",
+
 "Score 자체 게임을 선택했습니다. BGG와 연동하지 않습니다.":"Score-only game selected. It won't sync with BGG.",
 "게임을 선택했습니다. 참여자와 결과를 확인하세요.":"Game selected. Check players and results.",
 "확장 정보를 확인하는 중…":"Checking expansions…",
@@ -1131,7 +1131,7 @@ function dictionary(){return /*<dict>*/{
 
 "함께한 사람을 한 명 이상 추가해주세요.":"Add at least one person.",
 "계정이 변경됐습니다. 게임 기록을 다시 시작해주세요.":"The account changed. Please start the record again.",
-"플레이 인원 선택":"Choose players",
+
 
 "팀 구성":"Teams",
 "기존 플레이어 {0}명 포함 · 나머지는 임시 이름으로 추가됩니다.":"Includes {0} existing players · the rest get temporary names.",
