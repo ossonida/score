@@ -237,27 +237,28 @@ test('mighty board picks lead, bid, trump and friend, scores zero-sum rounds, un
  const rows=()=>all().filter(n=>String(n.className).split(' ').includes('mighty-chips')),tap=(row,text)=>rows()[row].children.find(b=>b.textContent===text).onclick(),find=label=>all().find(n=>n.attributes?.['aria-label']===label);
  const totals=()=>all().filter(n=>n.className==='mighty-total').map(n=>n.textContent),entry=a.context.resultEntry;
  assert.equal(a.get('saveScorelessPlay').disabled,true);assert.equal(a.get('saveScorelessPlay').textContent,'판 결과 선택');
- const up=(label,times)=>{for(let i=0;i<times;i++)find(label).onclick();},record=()=>find('이번 판 기록'),preview=()=>[record().children[0].textContent,record().children[1].textContent];
- assert.equal(record().disabled,true);
+ const up=(label,times)=>{for(let i=0;i<times;i++)find(label).onclick();},win=()=>find('이번 판 성공'),lose=()=>find('이번 판 실패'),preview=(b=win())=>[b.children[0].textContent,b.children[1].textContent];
+ assert.equal(win().disabled,true);assert.equal(lose().disabled,true);
  // 설명서 예: 스페이드 15, 프렌드, 16점 → 주공 6×2, 프렌드 6, 야당 각 −6
  tap(0,'솔');up('공약 1 높이기',2);tap(1,'♠');assert.deepEqual(rows()[2].children.map(b=>b.textContent),['겨울','누리','퍼니','하늘','노프렌드'],'friend excludes the lead');
- tap(2,'누리');assert.deepEqual(preview(),['성공','주공 +30 · 프렌드 +15'].map((v,i)=>i?'주공 +10 · 프렌드 +5':v),'team points start at the bid');
- up('여당 득점 1 높이기',1);assert.deepEqual(preview(),['성공','주공 +12 · 프렌드 +6']);record().onclick();
- assert.deepEqual(totals(),['+12','−6','+6','−6','−6']);assert.deepEqual(JSON.parse(JSON.stringify(entry.mightyPick)),{lead:'',friend:null,bid:13,trump:'',taken:null,out:''},'picks reset after a round');
+ tap(2,'누리');assert.equal(win().disabled,false);assert.equal(lose().disabled,false,'both results are open once lead, trump and friend are picked');
+ assert.deepEqual(preview(),['성공','15점 · 주공 +10 · 프렌드 +5'],'team points start at the bid');assert.deepEqual(preview(lose()),['실패','14점 · 주공 −2 · 프렌드 −1'],'fail without points falls one short of the bid');
+ up('여당 득점 1 높이기',1);assert.deepEqual(preview(),['성공','16점 · 주공 +12 · 프렌드 +6']);assert.deepEqual(preview(lose()),['실패','14점 · 주공 −2 · 프렌드 −1']);win().onclick();
+ assert.deepEqual(totals(),['52','34','46','34','34'],'everyone starts at 40');assert.deepEqual(JSON.parse(JSON.stringify(entry.mightyPick)),{lead:'',friend:null,bid:13,trump:'',taken:null,out:''},'picks reset after a round');
  // 설명서 예2: 클로버 14 노프렌드, 14점 → 4를 8배(32), 야당 각 −8
- tap(0,'퍼니');up('공약 1 높이기',1);tap(1,'♣');tap(2,'노프렌드');assert.deepEqual(preview(),['성공','주공 +32']);record().onclick();
- assert.deepEqual(totals(),['+4','−14','−2','+26','−14']);
+ tap(0,'퍼니');up('공약 1 높이기',1);tap(1,'♣');tap(2,'노프렌드');assert.deepEqual(preview(),['성공','14점 · 주공 +32']);win().onclick();
+ assert.deepEqual(totals(),['44','26','38','66','26']);
  // 설명서 패배 예2: 다이아 17, 9점(백런) → 8의 2배 16, 주공 −32, 프렌드 −16
- tap(0,'하늘');up('공약 1 높이기',4);tap(1,'♦');tap(2,'겨울');up('여당 득점 1 낮추기',8);assert.deepEqual(preview(),['실패 · 백런','주공 −32 · 프렌드 −16']);
- up('여당 득점 1 높이기',3);assert.deepEqual(preview(),['실패','주공 −10 · 프렌드 −5'],'no back run above 10');up('여당 득점 1 낮추기',3);record().onclick();
- assert.deepEqual(totals(),['+20','−30','+14','+42','−46']);
+ tap(0,'하늘');up('공약 1 높이기',4);tap(1,'♦');tap(2,'겨울');up('여당 득점 1 낮추기',8);assert.deepEqual(preview(lose()),['실패 · 백런','9점 · 주공 −32 · 프렌드 −16']);assert.deepEqual(preview(),['성공','17점 · 주공 +14 · 프렌드 +7'],'success with low points counts as the bid');
+ up('여당 득점 1 높이기',3);assert.deepEqual(preview(lose()),['실패','12점 · 주공 −10 · 프렌드 −5'],'no back run above 10');up('여당 득점 1 낮추기',3);lose().onclick();
+ assert.deepEqual(totals(),['60','10','54','82','−6']);
  // 런·노기루다·노프렌드 중복: 공약 20 노기루다 노프렌드 20점 → 10×2×2×2=80, 주공 4배
- tap(0,'솔');up('공약 1 높이기',7);find('공약 1 높이기').disabled||assert.fail('bid tops at 20');all().find(n=>n.textContent==='노기루다 ×2').onclick();tap(2,'노프렌드');assert.deepEqual(preview(),['성공 · 런','주공 +320']);
+ tap(0,'솔');up('공약 1 높이기',7);find('공약 1 높이기').disabled||assert.fail('bid tops at 20');all().find(n=>n.textContent==='노기루다 ×2').onclick();tap(2,'노프렌드');assert.deepEqual(preview(),['성공 · 런','20점 · 주공 +320']);
  up('공약 1 낮추기',9);assert.equal(find('공약 1 낮추기').disabled,true,'bid floor is 11');
  for(const round of entry.mightyRounds)assert.equal(Object.values(round.points).reduce((x,y)=>x+y,0),0);
  const chips=all().filter(n=>String(n.className).split(' ').includes('mission-chip')).map(n=>n.textContent);assert.deepEqual(chips,['1판 · 솔+누리 15♠ ✓','2판 · 퍼니 노프렌드 14♣ ✓','3판 · 하늘+겨울 17♦ ✗']);
  assert.equal(a.get('saveScorelessPlay').disabled,false);assert.equal(a.get('saveScorelessPlay').textContent,'끝내고 저장 · 3판');assert.equal(a.get('scorelessBoardMode').textContent,'마이티 기록');
- find('마지막 판 되돌리기').onclick();assert.deepEqual(totals(),['+4','−14','−2','+26','−14']);
+ find('마지막 판 되돌리기').onclick();assert.deepEqual(totals(),['44','26','38','66','26']);
  // 6인: 쉬는 사람은 점수 없음 · 4인: 가상 플레이어 자리
  const points=(round,ids)=>JSON.parse(JSON.stringify(a.context.mightyPoints(round,ids)));
  assert.deepEqual(points({lead:'a',friend:'b',bid:15,trump:'S',taken:16,out:'f'},['a','b','c','d','e','f']),{c:-6,d:-6,e:-6,b:6,a:12});

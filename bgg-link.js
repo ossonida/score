@@ -1,4 +1,4 @@
-import './records.js?v=406';
+import './records.js?v=407';
 import {connectCloud,cloudConfigured} from './cloud-records.js?v=406';
 import {bggLinkRequest} from './bgg-link-client.js?v=406';
 import {planBggExport,sendBggExport} from './bgg-export.js?v=101';
