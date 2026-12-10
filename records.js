@@ -34,9 +34,9 @@ import {isScoreGame,scoreGame,scoreGameType,scoreGames} from './score-games.js?v
 if(window.ScoreI18n?.addNames)window.ScoreI18n.addNames([...starterGames.flatMap(g=>g.aliases.map(alias=>[alias,g.name])),...scoreGames.flatMap(g=>{const en=g.aliases.find(alias=>!/[가-힣]/.test(alias));return en?[g.name,...g.aliases].map(name=>[name,en]):[];})]);
 import {metadata,domainLabels,gameNames} from './bgg-metadata.js?v=309';
 import {createPlay,isPlay,gameKey,winnerIds,gameStats,normalizePlay,validMissionAttempts,missionSummary,coopKind as playCoopKind,coopParts as playCoopParts,coopPartLabels,normalizeCoopParts,difficultyOptions,scenarioAttempt,validScenario,validScenarioLevel} from './records-core.js?v=406';
-import * as cloudApi from './cloud-records.js?v=406';
+import * as cloudApi from './cloud-records.js?v=409';
 import {readStoredJson,writeStoredJson} from './stored-json.js?v=171';
-import {cloudConfigured,connectCloud,login,logout,loadCloud,saveCloud,deleteCloud,idToken,loadCloudIdentity,loadCloudPro,saveCloudIdentity,rememberedUid,rememberUid,rememberedLabel,mobileDevice} from './cloud-records.js?v=406';
+import {cloudConfigured,connectCloud,login,logout,loadCloud,saveCloud,deleteCloud,idToken,loadCloudIdentity,loadCloudPro,saveCloudIdentity,rememberedUid,rememberUid,rememberedLabel,mobileDevice} from './cloud-records.js?v=409';
 import {bggSearchUrl} from './firebase-config.js?v=64';
 import {GAME_SEARCH_CONTEXTS,bggWebSearchUrl,searchBggGames,searchErrorText} from './game-search.js?v=309';
 const $=id=>document.getElementById(id), api=window.ScoreCounter;
@@ -617,7 +617,7 @@ window.ScoreRecords={
  // 계정 삭제: 클라우드·BGG 연결·로그인 계정을 지운 뒤 로그아웃하고 이 기기의 그 계정 저장값을 정리한다(로그인 전 기록은 남김).
  deleteAccount:async(context,step,{account=true}={})=>{
   const uid=scopeUid();if(!uid||context.key!==key()||context.epoch!==accountEpoch)throw Error('계정이 변경됐습니다. 다시 시도해주세요.');
-  const {deleteAccountData}=await import('./account-delete.js?v=406');const removed=await deleteAccountData(uid,step,{account});
+  const {deleteAccountData}=await import('./account-delete.js?v=409');const removed=await deleteAccountData(uid,step,{account});
   try{await logout();}catch{}
   for(const name of Object.keys(localStorage))if(name.includes(uid))localStorage.removeItem(name);
   if(localStorage.getItem('score.lastUser.v1')===uid)localStorage.removeItem('score.lastUser.v1');return removed;

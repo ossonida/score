@@ -1,6 +1,6 @@
-import './records.js?v=407';
-import {connectCloud,cloudConfigured} from './cloud-records.js?v=406';
-import {bggLinkRequest} from './bgg-link-client.js?v=406';
+import './records.js?v=409';
+import {connectCloud,cloudConfigured} from './cloud-records.js?v=409';
+import {bggLinkRequest} from './bgg-link-client.js?v=409';
 import {planBggExport,sendBggExport} from './bgg-export.js?v=101';
 import {bgStatsLinks,bgStatsDuplicates,orphanPlayLinks} from './bgstats-link.js?v=5';
 const $=id=>document.getElementById(id),api=window.ScoreRecords;

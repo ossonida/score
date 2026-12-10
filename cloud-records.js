@@ -33,23 +33,24 @@ export async function login(){const c=await connectCloud();if(globalThis.Capacit
 export async function logout(){const c=await connectCloud();await c.auth.signOut(c.session);if(globalThis.Capacitor?.isNativePlatform?.())await globalThis.ScoreNativeAuth?.signOut();}
 function userId(c,expected){if(!c.session.currentUser)throw Error('로그인이 필요합니다.');if(expected&&c.session.currentUser.uid!==expected)throw Error('계정이 변경됐습니다. 다시 시도해주세요.');return c.session.currentUser.uid;}
 // 변경분 동기화: settings/sync에 종류별 마지막 변경 시각(서버 시각)을 두고, 문서마다 updatedAt(서버 시각)을 단다.
-// 보안 규칙이 아직 이를 허용하지 않으면(settings/sync 읽기 거부) 예전처럼 전체를 주고받는다.
+// sync 읽기 거부면 전체 동기화. 티츄 팀은 [{ids}]로 저장.
 let deltaMode;
 const manifestRef=(c,owner)=>c.store.doc(c.db,'users',owner,'settings','sync'),millis=value=>typeof value?.toMillis==='function'?value.toMillis():0;
-const withoutStamp=data=>{const {updatedAt,...rest}=data;return rest;},stamp=(c,data)=>deltaMode?{...data,updatedAt:c.store.serverTimestamp()}:data;
+const withoutStamp=({updatedAt,...rest})=>rest,stamp=(c,data)=>deltaMode?{...data,updatedAt:c.store.serverTimestamp()}:data;
+export const playToCloud=p=>p.tichuTeams?{...p,tichuTeams:p.tichuTeams.map(ids=>({ids}))}:p,playFromCloud=d=>{const p=withoutStamp(d);return p.tichuTeams?{...p,tichuTeams:p.tichuTeams.map(t=>t.ids||t)}:p;};
 async function readManifest(c,owner){try{const snap=await c.store.getDocFromServer(manifestRef(c,owner));deltaMode=true;const d=snap.exists()?snap.data():{};return {plays:millis(d.plays),bggCollection:millis(d.bggCollection),bggPlays:millis(d.bggPlays)};}catch(error){if(error?.code==='permission-denied'){deltaMode=false;return null;}throw error;}}
 async function ensureMode(c,owner){if(deltaMode===undefined)await readManifest(c,owner);}
 async function touch(c,owner,kind){if(deltaMode)await c.store.setDoc(manifestRef(c,owner),{[kind]:c.store.serverTimestamp()},{merge:true});}
 // 종류별 마지막 변경 시각. 규칙 미배포(예전 방식)면 null.
 export async function cloudManifest(uid){const c=await connectCloud();return readManifest(c,userId(c,uid));}
 // since(밀리초) 이후 바뀐 기록.
-export async function loadCloudChanges(uid,since){const c=await connectCloud(),owner=userId(c,uid);const changed=await c.store.getDocsFromServer(c.store.query(c.store.collection(c.db,'users',owner,'plays'),c.store.where('updatedAt','>',c.store.Timestamp.fromMillis(since))));return changed.docs.map(d=>({...withoutStamp(d.data()),id:d.id}));}
+export async function loadCloudChanges(uid,since){const c=await connectCloud(),owner=userId(c,uid);const changed=await c.store.getDocsFromServer(c.store.query(c.store.collection(c.db,'users',owner,'plays'),c.store.where('updatedAt','>',c.store.Timestamp.fromMillis(since))));return changed.docs.map(d=>({...playFromCloud(d.data()),id:d.id}));}
 // 클라우드 기록 개수(집계 읽기 1회). 다른 기기의 삭제를 알아채는 데 쓴다.
 export async function cloudCount(uid){const c=await connectCloud();const total=await c.store.getCountFromServer(c.store.collection(c.db,'users',userId(c,uid),'plays'));return total.data().count;}
 // 기록 업로드 묶음이 끝나면 다른 기기가 알 수 있게 변경 시각을 올린다.
 export async function markCloudChanged(uid){const c=await connectCloud();await touch(c,userId(c,uid),'plays');}
-export async function loadCloud(uid){const c=await connectCloud();const result=await c.store.getDocsFromServer(c.store.collection(c.db,'users',userId(c,uid),'plays'));return result.docs.map(d=>({...withoutStamp(d.data()),id:d.id}));}
-export async function saveCloud(play,uid){const c=await connectCloud(),owner=userId(c,uid);await ensureMode(c,owner);await c.store.setDoc(c.store.doc(c.db,'users',owner,'plays',play.id),stamp(c,play));}
+export async function loadCloud(uid){const c=await connectCloud();const result=await c.store.getDocsFromServer(c.store.collection(c.db,'users',userId(c,uid),'plays'));return result.docs.map(d=>({...playFromCloud(d.data()),id:d.id}));}
+export async function saveCloud(play,uid){const c=await connectCloud(),owner=userId(c,uid);await ensureMode(c,owner);await c.store.setDoc(c.store.doc(c.db,'users',owner,'plays',play.id),stamp(c,playToCloud(play)));}
 export async function deleteCloud(id,uid){const c=await connectCloud(),owner=userId(c,uid);await ensureMode(c,owner);await c.store.deleteDoc(c.store.doc(c.db,'users',owner,'plays',id));}
 // Pro 권한 문서(users/{uid}/settings/pro, {pro:true}). 없거나 pro가 true가 아니면 Pro 아님.
 export async function loadCloudPro(uid){const c=await connectCloud();const snap=await c.store.getDocFromServer(c.store.doc(c.db,'users',userId(c,uid),'settings','pro'));return snap.exists()&&snap.data()?.pro===true;}
