@@ -132,7 +132,7 @@ export function gameStory(raw,date,key,profile,{locale,mask=true,winners=true,fu
  stories.push(...progressStories(all,name,words,profile,winners),...contextStories(raw,all,before,plays,date,key,words,who,named,lang).filter(story=>!(kind==='team'&&!teamSwap&&story.kind==='players')));
  if(full&&winners&&!mask&&kind!=='coop'){const results=resultsChart(comp.length?comp:plays,kind,words,who,named,lang);if(results){chart=results;for(let index=stories.length-1;index>=0;index--)if(stories[index].kind==='players')stories.splice(index,1);}}
  if(!stories.length)stories.push({title:words.todayTitle,headline:words.playsN(plays.length),detail:formatShareDate(date,lang)});
- return {key,game,name,imageUrl:shareCoverUrl(game),isNew:!before.length,today:plays.length,total:all.length,todayLine:words.today(plays.length,all.length),chart,stories};
+ return {key,game,name,expansions:[...new Map(plays.flatMap(p=>p.expansions||[]).map(x=>[x.id,x])).values()].map(x=>localizedGameName({name:x.name,bggId:x.id},lang).replace(/^[^:]+:\s*(?=\S)/,'')),imageUrl:shareCoverUrl(game),isNew:!before.length,today:plays.length,total:all.length,todayLine:words.today(plays.length,all.length),chart,stories};
 }
 
 const selfIn=(play,profile)=>play.players.find(person=>person.isSelf===true)||meIn(play,profile);
@@ -219,7 +219,7 @@ export async function createGameSlide(story,image,page,total){
  // 표지 왼쪽 위 배지: NEW, 가벼운 날의 하루 이야기(연속 플레이·통산 목표).
  let badgeX=X+20;const badge=(text,opts={})=>{pill(ctx,text,badgeX,top+20,{align:'left',size:24,...opts});badgeX+=ctx.measureText(text).width+24*1.1+10;};
  if(story.isNew)badge('NEW',{fill:'#ffcf5c',color:'#1a1300'});for(const text of story.badges||[])badge(text);
- line(ctx,story.name,X+32,top+coverH-70,CW-64,{size:46,min:26,weight:800});line(ctx,story.todayLine,X+32,top+coverH-28,CW-64,{size:24,min:18,weight:600,color:'#cfe3ff'});
+ const ex=story.expansions?.length?'+ '+story.expansions.join(' · '):'';line(ctx,story.name,X+32,top+coverH-(ex?112:70),CW-64,{size:46,min:26,weight:800});if(ex)line(ctx,ex,X+32,top+coverH-68,CW-64,{size:26,min:18,weight:700,color:'#ffd479'});line(ctx,story.todayLine,X+32,top+coverH-28,CW-64,{size:24,min:18,weight:600,color:'#cfe3ff'});
  let y=top+coverH+24;
  if(story.chart){drawChart(ctx,story.chart,X,y,CW,chartH);y+=chartH+24;const cards=story.stories.slice(0,2),h=Math.min(196,bottom-y),cw=(CW-24*(cards.length-1))/cards.length,head=36;cards.forEach((item,index)=>card(ctx,item,X+index*(cw+24),y,cw,h,head,cards.some(other=>other.detail)?3:2));}
  else{const head=34;rows.forEach((item,index)=>storyRow(ctx,item,X,y+index*(rowH+14),CW,rowH,head));}

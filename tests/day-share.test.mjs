@@ -191,3 +191,9 @@ test('team games show each team with its members and team wins',()=>{
  assert.deepEqual(two.chart.rows.map(row=>[row.label,row.text]),[['레드','2승'],['블루','1승']]);
  assert.deepEqual(two.stories.filter(item=>item.kind==='team').map(item=>[item.title,item.headline]),[['레드 · 2승','나*, 지*'],['블루 · 1승','민*, 철*']]);
 });
+
+test('game card lists the expansions used that day once each, and none when no expansion was recorded',()=>{
+ const raw=[scored('a','2026-10-10',10,{나:5,민:3},'카탄',{expansions:[{id:'325',name:'Catan: Seafarers'},{id:'926',name:'Catan: Cities & Knights'}]}),scored('b','2026-10-10',11,{나:4,민:6},'카탄',{expansions:[{id:'325',name:'Seafarers'}]}),scored('c','2026-10-09',11,{나:4,민:6},'카탄',{expansions:[{id:'999',name:'Old One'}]})];
+ assert.deepEqual(gameStory(raw,'2026-10-10',K('카탄'),profile,{locale:'en-US'}).expansions,['Seafarers','Cities & Knights']);
+ assert.deepEqual(gameStory([scored('d','2026-10-10',10,{나:5,민:3})],'2026-10-10',K('카탄'),profile,{locale:'ko-KR'}).expansions,[]);
+});

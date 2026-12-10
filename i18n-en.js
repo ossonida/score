@@ -273,7 +273,7 @@ function dictionary(){return /*<dict>*/{
 "하고 싶은":"Want to Play",
 "위시리스트":"Wishlist",
 "펀딩":"Preorder",
-"컬렉션 관리":"Manage collection","티어 정하기":"Set tier","취향 티어":"Taste tier","취향 티어 정하기":"Set taste tier","가장 좋아하는 게임":"My very favorites","아주 좋아요":"Love it","좋아요":"Like it","괜찮아요":"It's okay","손이 잘 안 가요":"Rarely reach for it","이 게임을 얼마나 좋아하는지 골라요. 실력이나 랭킹과는 상관없어요.":"Pick how much you like this game. It has nothing to do with skill or rankings.","좋아하는 정도로 나눈 내 취향 티어예요. 게임을 눌러 바꿀 수 있어요.":"Your games grouped by how much you like them. Tap a game to change its tier.","내 취향 티어 보기":"See my taste tiers","취향 티어가 뭐예요?":"What is a taste tier?","좋아하는 정도에 따라 게임을 최애·S·A·B·C로 나눠요. 실력이나 랭킹과는 상관없어요.":"Sort games into Favorite, S, A, B and C by how much you like them. It has nothing to do with skill or rankings.","게임별 통계에서 정해요":"Set it in game stats","게임 이름 아래 취향 라벨을 누르고 티어를 고르면 바로 저장돼요.":"Tap the taste label under the game name and pick a tier. It saves right away.","게임 메뉴":"Game menu","취향 티어 메뉴":"Taste tier menu","정하기":"Set","BGG 컬렉션":"BGG collection","해본 게임을 취향 티어로 모아 보기":"See played games by taste tier","게임 탭 › 해본에서 취향 티어를 누르면 티어별로 묶여 보여요.":"In Games › Played, tap Taste tier to group games by tier.","결산에 내 취향 티어표":"Your taste tiers in recaps","기간 분석 › 결산 공유의 여러 장에 그 기간 게임의 취향 티어표가 들어가요.":"Period recap carousels now include a taste tier list of that period's games.","새 기능":"New","새 기능 안내":"What's new","티어 보러 가기":"See my tiers","{0}번째 안내":"Slide {0}","게임마다 내 티어 정하기":"Give each game your tier","게임별 통계에서 게임 이름 아래 칩을 누르세요.":"In game stats, tap the chip under the game name.","최애부터 C까지 골라요":"Pick from Favorite to C","최애·S·A·B·C 중 하나를 고르면 바로 저장돼요.":"Choose Favorite, S, A, B or C and it saves right away.","해본 게임을 티어로 모아 보기":"See played games by tier","게임 탭 › 해본에서 티어를 누르면 티어별로 묶여 보여요.":"In Games › Played, tap Tier to group games by tier.","결산에 내 티어표":"Your tier list in recaps","기간 분석 › 결산 공유의 여러 장에 그 기간 게임의 티어표가 들어가요.":"Period recap carousels now include a tier list of that period's games.","티어 없음":"No tier","최애":"Favorite","목록":"List","티어":"Tier","해본 게임 보기":"Played games view","{0} 나머지 {1}개 보기":"Show {1} more in {0}",
+"컬렉션 관리":"Manage collection","티어 정하기":"Set tier","취향 티어":"Taste tier","취향 티어 정하기":"Set taste tier","가장 좋아하는 게임":"My very favorites","아주 좋아요":"Love it","좋아요":"Like it","괜찮아요":"It's okay","손이 잘 안 가요":"Rarely reach for it","이 게임을 얼마나 좋아하는지 골라요. 실력이나 랭킹과는 상관없어요.":"Pick how much you like this game. It has nothing to do with skill or rankings.","좋아하는 정도로 나눈 내 취향 티어예요. 게임을 눌러 바꿀 수 있어요.":"Your games grouped by how much you like them. Tap a game to change its tier.","내 취향 티어 보기":"See my taste tiers","취향 티어가 뭐예요?":"What is a taste tier?","좋아하는 정도에 따라 게임을 최애·S·A·B·C로 나눠요. 실력이나 랭킹과는 상관없어요.":"Sort games into Favorite, S, A, B and C by how much you like them. It has nothing to do with skill or rankings.","게임별 통계에서 정해요":"Set it in game stats","게임 이름 아래 취향 라벨을 누르고 티어를 고르면 바로 저장돼요.":"Tap the taste label under the game name and pick a tier. It saves right away.","게임 메뉴":"Game menu","취향 티어 메뉴":"Taste tier menu","정하기":"Set","BGG 컬렉션":"BGG collection","해본 게임을 취향 티어로 모아 보기":"See played games by taste tier","게임 탭 › 해본에서 취향 티어를 누르면 티어별로 묶여 보여요.":"In Games › Played, tap Taste tier to group games by tier.","결산에 내 취향 티어표":"Your taste tiers in recaps","기간 분석 › 결산 공유의 여러 장에 그 기간 게임의 취향 티어표가 들어가요.":"Period recap carousels now include a taste tier list of that period's games.","새 기능":"New","새 기능 안내":"What's new","{0}번째 안내":"Slide {0}","티어 없음":"No tier","최애":"Favorite","목록":"List","티어":"Tier","해본 게임 보기":"Played games view","{0} 나머지 {1}개 보기":"Show {1} more in {0}",
 "BGG에 저장하지 못했습니다. 다시 시도해주세요.":"Couldn't save to BGG. Please try again.",
 "날짜 없음":"No date",
 "잘못된 날짜":"Invalid date",
@@ -369,7 +369,7 @@ function dictionary(){return /*<dict>*/{
 "아직 플레이한 게임이 없습니다. 기록을 저장하거나 게임을 추가하세요.":"No played games yet. Save a record or add a game.",
 "BGG 컬렉션에":"Your BGG collection has no",
 "이 없습니다.":".",
-"설정에서 BGG 컬렉션을 가져오면":"Import your BGG collection in Settings to see",
+
 "이 표시됩니다.":".",
 "삭제":"Delete",
 "게임별 통계 보기":"View game stats","이 게임 기록 모두 보기":"View all records for this game",
@@ -392,14 +392,14 @@ function dictionary(){return /*<dict>*/{
 "결과가 없습니다. 영문명으로 검색해주세요.":"No results. Try another name.",
 "두 글자 이상 입력해주세요.":"Enter at least two characters.",
 "BGG 검색 중…":"Searching BGG…",
-"BGG가 결과를 준비 중입니다. 잠시 후 다시 검색해주세요.":"BGG is preparing results. Search again shortly.",
+
 "다시 로그인한 뒤 검색해주세요.":"Sign in again, then search.",
 "검색 요청이 많습니다. 1분 뒤 다시 검색해주세요.":"Too many searches. Search again in a minute.",
-"BGG에서 결과를 받지 못했습니다. 잠시 후 다시 검색해주세요.":"No results from BGG. Search again shortly.",
-"BGG 검색 서버를 확인해야 합니다.":"Check the BGG search server.",
-"검색 서버에 연결하지 못했습니다.":"Couldn't reach the search server.",
+
+
+
 "결과가 없습니다. 영문명으로도 검색해보세요.":"No results. Try another name.",
-"검색 응답이 늦습니다. 다시 검색해주세요.":"Search is slow. Please search again.",
+
 
 
 "브라우저 저장 공간을 사용할 수 없습니다":"Browser storage is unavailable",
