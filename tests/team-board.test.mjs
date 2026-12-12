@@ -238,9 +238,9 @@ test('mighty board picks lead, bid, trump and friend, scores zero-sum rounds, un
  const totals=()=>all().filter(n=>n.className==='mighty-total').map(n=>n.textContent),deltas=()=>all().filter(n=>n.className==='mighty-delta').map(n=>n.textContent),entry=a.context.resultEntry;
  assert.equal(a.get('saveScorelessPlay').disabled,true);assert.equal(a.get('saveScorelessPlay').textContent,'판 결과 선택');assert.deepEqual(deltas(),[],'no change shown before the first round');
  const up=(label,times)=>{for(let i=0;i<times;i++)find(label).onclick();},win=()=>find('이번 판 성공'),lose=()=>find('이번 판 실패'),preview=(b=win())=>[b.children[0].textContent,b.children[1].textContent];
- assert.equal(win().disabled,true);assert.equal(lose().disabled,true);
+ assert.equal(win().disabled,true);assert.equal(lose().disabled,true);assert.deepEqual(preview(),['성공','고를 것 · 주공 · 기루다 · 프렌드'],'a closed button names what is still missing');
  // 설명서 예: 스페이드 15, 프렌드, 16점 → 주공 6×2, 프렌드 6, 야당 각 −6
- tap(0,'솔');up('공약 1 높이기',2);tap(1,'♠');assert.deepEqual(rows()[2].children.map(b=>b.textContent),['겨울','누리','퍼니','하늘','노프렌드'],'friend excludes the lead');
+ tap(0,'솔');up('공약 1 높이기',2);tap(1,'♠');assert.deepEqual(preview(lose()),['실패','고를 것 · 프렌드']);assert.deepEqual(rows()[2].children.map(b=>b.textContent),['겨울','누리','퍼니','하늘','노프렌드'],'friend excludes the lead');
  tap(2,'누리');assert.equal(win().disabled,false);assert.equal(lose().disabled,false,'both results are open once lead, trump and friend are picked');
  assert.deepEqual(preview(),['성공','15점 · 주공 +10 · 프렌드 +5'],'team points start at the bid');assert.deepEqual(preview(lose()),['실패','14점 · 주공 −2 · 프렌드 −1'],'fail without points falls one short of the bid');
  up('여당 득점 1 높이기',1);assert.deepEqual(preview(),['성공','16점 · 주공 +12 · 프렌드 +6']);assert.deepEqual(preview(lose()),['실패','14점 · 주공 −2 · 프렌드 −1']);win().onclick();

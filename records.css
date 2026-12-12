@@ -307,7 +307,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{min-width:0}main{m
 .mighty-controls .mission-actions button:disabled{opacity:1;background:#121a26;border-color:#2b3a4f;color:#7f90a6}
 .scoreless-result-card .name .mighty-role{margin-left:8px;font-size:12px;font-weight:700;opacity:.75}
 .scoreless-card-actions.mighty-actions{display:flex;align-items:center;justify-content:flex-end;padding:0 4px;background:transparent}
-.mighty-total{font-size:24px;font-weight:700;color:var(--ink)}.mighty-delta{margin-right:8px;font-size:13px;font-weight:600;opacity:.75;align-self:center}
+.mighty-total{font-size:24px;font-weight:700;color:var(--ink)}.mighty-controls .mission-actions small{word-break:keep-all}.mighty-delta{margin-right:8px;font-size:13px;font-weight:600;opacity:.75;align-self:center}
 #statsScreen .mighty-hero .personal-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
 #statsScreen .mighty-hero .personal-metrics strong{font-size:30px}
 .mighty-recent .game-score-row span{grid-column:1;font-size:12px}

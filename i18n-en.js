@@ -420,7 +420,7 @@ function dictionary(){return /*<dict>*/{
 "공약 11~20 · 점수카드 20장 중 목표":"Bid 11–20 · target out of 20 point cards","여당 득점":"Declarer team points","20장 중":"of 20","여당 득점 1 낮추기":"Declarer team points −1","여당 득점 1 높이기":"Declarer team points +1","쉬는 사람":"Sitting out","쉼":"Out","가상 플레이어":"Virtual player","가상":"Virtual","런":"Run","백런":"Back run",
 "노기루다 ×2":"No Trump ×2",
 "프렌드":"Friend",
-"노프렌드":"No Friend",
+"노프렌드":"No Friend","고를 것":"Pick","기루다":"Trump",
 "실패":"Fail",
 "성공":"Success",
 "이번 판":"This round",
