@@ -453,7 +453,7 @@ function dictionary(){return /*<dict>*/{
 "성공은 다음 미션 · 실패는 같은 미션 재도전 · 이름을 누르면 참가자 수정":"Success moves to the next mission · Fail retries it · tap a name to edit players",
 "경기 전체 결과 선택 · 이름을 누르면 참가자 수정":"Choose the overall result · tap a name to edit players",
 "끝내고 저장 · {0}판":"Finish and save · {0} rounds",
-"판 결과 선택":"Choose round result","✓ 기록을 저장했어요":"✓ Record saved","한 게임 더":"One more game","다른 게임 기록":"Record another game","그대로 두기":"Keep as is","{0}판 기록":"{0} rounds","스몰":"Small","스몰 ±100":"Small ±100","{0} 스몰 티츄":"{0} Small Tichu","{0} 스몰✓ {1}":"{0} Small ✓ {1}","{0} 스몰✗ {1}":"{0} Small ✗ {1}","저장됨 · 바꾸면 다시 저장":"Saved · change something to save again",
+"판 결과 선택":"Choose round result","✓ 기록을 저장했어요":"✓ Record saved","한 게임 더":"One more game","다른 게임 기록":"Record another game","게임 변경":"Change game","입력 중인 기록을 지우고 다른 게임을 고를까요? 저장한 경기 기록은 유지됩니다.":"Clear what you entered and pick another game? Saved records stay.","그대로 두기":"Keep as is","{0}판 기록":"{0} rounds","스몰":"Small","스몰 ±100":"Small ±100","{0} 스몰 티츄":"{0} Small Tichu","{0} 스몰✓ {1}":"{0} Small ✓ {1}","{0} 스몰✗ {1}":"{0} Small ✗ {1}","저장됨 · 바꾸면 다시 저장":"Saved · change something to save again",
 "끝내고 저장 · 시도 {0} · 클리어 {1}":"Finish and save · {0} tries · {1} cleared",
 "미션 결과 선택":"Choose mission result",
 "다음":"Next",
@@ -780,19 +780,19 @@ function dictionary(){return /*<dict>*/{
 "익명의 플레이어":"Anonymous player",
 "공동 우승":"Shared win",
 "우승":"Wins",
-"승자를 확인할 수 있는 경쟁 경기 기록이 없습니다.":"No competitive plays with a known winner.",
+
 "가장 접전이었던 경기":"Closest games",
 "공동 1위":"Tied 1st",
 "점 차이":"-point gap",
 "1·2위 점수 차이":"1st–2nd gap",
-"전체 점수와 승자를 확인할 수 있는 경기가 없습니다.":"No plays with complete scores and a winner.",
+
 "게임마다 점수 체계가 달라 단순 점수 차이로 비교합니다.":"Scoring differs by game, so plain point gaps are compared.",
 "개인 최고점":"Personal best",
 "점":" pts",
 "이날 최저점":"Day's lowest",
 "이날 최고점":"Day's highest",
 "· 개인 기록 갱신":"· New personal best",
-"내 플레이어와 점수가 지정된 경쟁 기록이 필요합니다.":"Needs competitive records with your player and scores.",
+
 "이날의 내 최고 성적을 게임별로 표시합니다. 낮은 점수 승리 게임은 최저점 기준입니다.":"Shows your best result of the day per game. Lowest-score games use the lowest score.",
 "확장판":"Expansions",
 "기록 {0}회 중 {1}회 사용":"Used in {1} of {0} plays",
@@ -1154,7 +1154,7 @@ function dictionary(){return /*<dict>*/{
 "현재 위에서부터 1위입니다. 오른쪽 손잡이를 누른 채 위아래로 옮겨 순위를 바꾸세요.":"Ranked from the top. Hold the right handle and drag to change ranks.",
 "플레이하며 미션마다 성공·실패를 누르세요. 성공하면 다음 미션으로 넘어갑니다.":"Tap Success or Fail for each mission as you play. Success moves to the next mission.",
 "경기 전체의 성공·실패를 선택하세요. 공동 점수는 선택 사항입니다.":"Choose the overall success or fail. The shared score is optional.",
-"계정이 변경됐습니다. 다시 시작해주세요.":"The account changed. Please start again.",
+
 "팀전은 플레이어가 2명 이상이어야 합니다.":"Team games need 2 or more players.",
 "모든 팀 이름을 입력해주세요.":"Enter a name for every team.",
 "팀 이름은 서로 다르게 입력해주세요.":"Team names must be different.",
@@ -1698,7 +1698,7 @@ function dictionary(){return /*<dict>*/{
 "신청했어요 · 출시되면 앱에서 알려 드릴게요":"You're on the list · we'll let you know in the app at launch",
 "취향 미정":"No taste tier",
 "컬렉션 없음":"Not in collection",
-"취향 최애":"Taste: Favorite",
+
 "취향 {0}":"Taste: {0}",
 "· 내 게임 목록에 없는 게임입니다.":"· This game isn't in My games.",
 "BGG에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 검색해주세요.":"Couldn't reach BGG. Check your internet connection and search again.",
@@ -1734,16 +1734,16 @@ function dictionary(){return /*<dict>*/{
 "A팀":"Team A",
 "B팀":"Team B",
 "팀 · {0}의 파트너":"Teams · {0}'s partner",
-"티츄 선언 · 1등이면 +100, 아니면 −100":"Tichu · +100 if first out, else −100",
-"라지 티츄 · ±200":"Grand Tichu · ±200",
-"1등 · 먼저 나간 사람":"First out",
-"원투 200 : 0":"1-2 finish 200 : 0",
+
+
+
+
 "{0}이 1·2등이면 카드 점수 대신 200점":"{0} gets 200 instead of card points if they finish 1-2",
-"1등을 고르면 원투를 선택할 수 있습니다":"Pick first out to choose a 1-2 finish",
-"카드 점수 · 5·10·K, 용 +25, 봉황 −25":"Card points · 5, 10, K, Dragon +25, Phoenix −25",
+
+
 "A팀 카드 점수 5 낮추기":"Lower Team A card points by 5",
 "A팀 카드 점수 5 높이기":"Raise Team A card points by 5",
-"원투 · 카드 점수 계산 안 함":"1-2 finish · card points not counted",
+
 "B팀 {0} · 두 팀 합 100":"Team B {0} · both teams total 100",
 "이번 판 기록":"Record this round",
 "A팀 {0} · B팀 {1}":"Team A {0} · Team B {1}",
@@ -1762,7 +1762,7 @@ function dictionary(){return /*<dict>*/{
 "티츄":"Tichu",
 "라지":"Grand",
 "원투 · {0} 1·2등 (200 : 0)":"1-2 finish · {0} (200 : 0)",
-"원투 · 1등을 먼저 고르세요":"1-2 finish · pick 1st out first",
+
 "카드 점수":"Card points",
 "5·10·K, 용 +25, 봉황 −25":"5, 10, K · Dragon +25 · Phoenix −25",
 "원투 판은 카드 점수를 세지 않습니다.":"Card points don't count on a 1-2 finish.",
