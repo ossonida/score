@@ -1,6 +1,6 @@
 // 턴 타이머 상태. 화면 숫자를 1초씩 올리지 않고 기준 시각(ms)과 실제 경과 시간으로 계산한다.
 // 모든 변경은 (상태, now, ...) → 새 상태인 순수 함수다. 플레이어는 닉네임·순서가 아니라 고유 ID로 연결한다.
-// 상태: idle 시작 전 · running 개인 턴 측정 · waiting 시작 대기 · paused 일시정지 · shared 공용 시간 · roundEnd 모두 패스 · ended 기록 저장됨
+// 상태: idle·running·waiting·paused·shared·roundEnd(모두 패스)·ended(기록 저장됨)
 export const TIMER_KEY='score.turnTimer.v1';
 const ID=/^[A-Za-z0-9_.:-]{1,100}$/,STATUSES=['idle','running','waiting','paused','shared','roundEnd','ended'];
 const MAX_UNDO=20,MAX_LOG=100,RECORD_TURNS=1000;
@@ -16,12 +16,12 @@ const validLimit=l=>!!l&&typeof l==='object'&&['none','game','turn'].includes(l.
 export const limitOf=s=>validLimit(s.limit)?s.limit:DEFAULT_LIMIT;
 export const limitMs=s=>{const l=limitOf(s);return l.mode==='none'?0:l.minutes*60000;};
 
-export function createTimer(order=[],{autoStart=false}={}){
- return {v:1,used:false,autoStart:autoStart===true,order:order.filter(id=>ID.test(id)),firstStarter:'',starter:'',current:'',nextOverride:'',status:'idle',pausedFrom:'',sharedFrom:'',round:1,passed:[],times:{},run:0,game:{ms:0,since:0},shared:{ms:0,since:0},pause:{ms:0,since:0},turns:[],log:[],undo:[],savedRecordId:'',limit:{...DEFAULT_LIMIT}};
+export function createTimer(order=[],{autoStart=false,cycle=false}={}){
+ return {v:1,used:false,autoStart:autoStart===true,cycle:cycle===true,order:order.filter(id=>ID.test(id)),firstStarter:'',starter:'',current:'',nextOverride:'',status:'idle',pausedFrom:'',sharedFrom:'',round:1,passed:[],times:{},run:0,game:{ms:0,since:0},shared:{ms:0,since:0},pause:{ms:0,since:0},turns:[],log:[],undo:[],savedRecordId:'',limit:{...DEFAULT_LIMIT}};
 }
 // 저장 문자열이 깨졌거나 형식이 다르면 새 타이머로 시작한다(점수판에는 영향 없음).
 export function validTimer(s){
- return !!s&&typeof s==='object'&&s.v===1&&STATUSES.includes(s.status)&&Array.isArray(s.order)&&s.order.every(id=>typeof id==='string'&&ID.test(id))&&new Set(s.order).size===s.order.length&&Array.isArray(s.passed)&&Array.isArray(s.turns)&&Array.isArray(s.log)&&Array.isArray(s.undo)&&s.times&&typeof s.times==='object'&&Object.values(s.times).every(value=>Number.isSafeInteger(value)&&value>=0)&&Number.isSafeInteger(s.run)&&s.run>=0&&Number.isSafeInteger(s.round)&&s.round>=1&&validClock(s.game)&&validClock(s.shared)&&validClock(s.pause)&&['current','starter','firstStarter','nextOverride','pausedFrom','sharedFrom','savedRecordId'].every(key=>typeof s[key]==='string')&&(s.limit===undefined||validLimit(s.limit));
+ return !!s&&typeof s==='object'&&s.v===1&&STATUSES.includes(s.status)&&Array.isArray(s.order)&&s.order.every(id=>typeof id==='string'&&ID.test(id))&&new Set(s.order).size===s.order.length&&Array.isArray(s.passed)&&Array.isArray(s.turns)&&Array.isArray(s.log)&&Array.isArray(s.undo)&&s.times&&typeof s.times==='object'&&Object.values(s.times).every(value=>Number.isSafeInteger(value)&&value>=0)&&Number.isSafeInteger(s.run)&&s.run>=0&&Number.isSafeInteger(s.round)&&s.round>=1&&validClock(s.game)&&validClock(s.shared)&&validClock(s.pause)&&['current','starter','firstStarter','nextOverride','pausedFrom','sharedFrom','savedRecordId'].every(key=>typeof s[key]==='string')&&(s.limit===undefined||validLimit(s.limit))&&(s.cycle===undefined||typeof s.cycle==='boolean');
 }
 // 제한 시간이 생기기 전 저장본은 제한 없음으로 읽는다.
 export function loadTimer(value){return validTimer(value)?(value.limit?value:{...value,limit:{...DEFAULT_LIMIT}}):createTimer();}
@@ -46,12 +46,12 @@ export function liveTime(s,id,now){return (s.times[id]||0)+(s.current===id?runMs
 export function gameTime(s,now){return clock(s.game,now);}
 export function sharedTime(s,now){return clock(s.shared,now);}
 export function turnTime(s,now){const turn=openTurn(s);return turn?turn.ms+runMs(s,now):0;}
-// 제한이 있으면 그 플레이어의 남은 시간(음수면 초과한 시간), 없으면 null. 매 턴 제한은 그 플레이어의 열린 턴만 차감한다.
+// 남은 시간(음수면 초과), 제한 없으면 null. 매 턴 제한은 열린 턴만 차감.
 export function remainingTime(s,now,id=s.current){
  const limit=limitMs(s);if(!limit||!id)return null;if(limitOf(s).mode==='game')return limit-liveTime(s,id,now);
  return limit-(s.current===id?turnTime(s,now):0);
 }
-// 음성 안내: 남은 시간이 before → after로 줄며 지난 안내 시점 중 가장 최근 것. 오래 지난(화면 꺼짐 등) 안내와 제한 시간 이상인 안내는 건너뛴다.
+// 음성 안내: before→after 사이 지난 안내 중 가장 최근 것. 오래 지났거나 제한 시간 이상인 안내는 건너뜀.
 const CUES=[[60000,'1분 남았습니다'],[30000,'30초 남았습니다'],[10000,'10초 남았습니다'],[5000,'5'],[4000,'4'],[3000,'3'],[2000,'2'],[1000,'1'],[0,'시간이 종료되었습니다']];
 export function voiceCue(before,after,total){
  if(!(before>after)||!(total>0))return null;let cue=null;
@@ -75,7 +75,9 @@ function moveTo(s,now,target,auto){
  else{s.current=target;next=auto&&s.autoStart&&!paused?'running':'waiting';}
  if(paused)s.pausedFrom=next;else if(next==='running')beginTurn(s,now);else s.status=next;
 }
-function takeNext(s){const next=nextPlayer(s);if(next&&next===s.nextOverride)s.nextOverride='';return next;}
+// 한 바퀴 자동: 패스 안 한 모두가 이번 라운드에 턴을 했으면 라운드를 올리고 패스를 푼다(모두 패스면 라운드 종료).
+function cycleRound(s){if(!s.cycle)return;const done=new Set(s.turns.filter(t=>t.round===s.round).map(t=>t.player)),left=s.order.filter(id=>!s.passed.includes(id));if(left.length&&left.every(id=>done.has(id))){s.round++;s.passed=[];}}
+function takeNext(s){cycleRound(s);const next=nextPlayer(s);if(next&&next===s.nextOverride)s.nextOverride='';return next;}
 
 export function startTurn(input,now){
  if(!['idle','waiting'].includes(input.status)||!input.order.length)return input;const s=clone(input);remember(s,now);
@@ -95,7 +97,7 @@ export function selectPlayer(input,now,id){
  if(s.status==='waiting'&&s.current===id&&!s.autoStart)return input;
  remember(s,now);
  if(s.status==='waiting'){s.current=id;if(s.autoStart)beginTurn(s,now);return s;}
- moveTo(s,now,id,true);return s;
+ cycleRound(s);moveTo(s,now,id,true);return s;
 }
 export function setNext(input,id){if(!input.order.includes(id)||input.status==='ended')return input;const s=clone(input);s.nextOverride=s.nextOverride===id?'':id;return s;}
 export function togglePass(input,now,id){
@@ -147,6 +149,7 @@ export function reorder(input,order){
  if(order.length!==input.order.length||new Set(order).size!==order.length||order.some(id=>!input.order.includes(id)))return input;const s=clone(input);s.order=[...order];return s;
 }
 export function setAutoStart(input,value){const s=clone(input);s.autoStart=value===true;return s;}
+export function setCycle(input,value){const s=clone(input);s.cycle=value===true;return s;}
 // 제한 설정 변경: 그때까지의 시간을 이전 설정으로 정산한 뒤 적용한다.
 export function setLimit(input,now,patch){
  const prev=limitOf(input),limit={...prev,...patch};if(!validLimit(limit)||['mode','minutes','over'].every(key=>limit[key]===prev[key])&&!!limit.voice===!!prev.voice)return input;
@@ -162,10 +165,10 @@ export function editTime(input,now,id,value){
 export function finishTimer(input,now,recordId){
  if(!input.used)return input;const s=clone(input);closeTurn(s,now);s.game=stop(s.game,now);s.shared=stop(s.shared,now);s.pause=stop(s.pause,now);s.status='ended';s.pausedFrom='';s.sharedFrom='';s.undo=[];s.savedRecordId=recordId;return s;
 }
-export function resetTimer(input){const s=createTimer(input.order,{autoStart:input.autoStart});s.limit={...limitOf(input)};s.starter=input.starter&&input.order.includes(input.starter)?input.starter:'';if(s.starter){s.firstStarter=s.starter;s.current=s.starter;}return s;}
+export function resetTimer(input){const s=createTimer(input.order,{autoStart:input.autoStart,cycle:input.cycle});s.limit={...limitOf(input)};s.starter=input.starter&&input.order.includes(input.starter)?input.starter:'';if(s.starter){s.firstStarter=s.starter;s.current=s.starter;}return s;}
 // 점수판 플레이어가 바뀌면 순서를 맞춘다. 새 플레이어는 끝에 붙이고, 빠진 플레이어가 현재 턴이면 턴을 닫고 다음 사람을 대기시킨다.
 export function syncPlayers(input,now,ids){
- const valid=ids.filter(id=>ID.test(id));if(!valid.length)return input.order.length||input.used?resetTimer({...createTimer(),autoStart:input.autoStart,limit:input.limit}):input;
+ const valid=ids.filter(id=>ID.test(id));if(!valid.length)return input.order.length||input.used?resetTimer({...createTimer(),autoStart:input.autoStart,cycle:input.cycle,limit:input.limit}):input;
  const order=[...input.order.filter(id=>valid.includes(id)),...valid.filter(id=>!input.order.includes(id))];
  if(order.length===input.order.length&&order.every((id,index)=>id===input.order[index]))return input;
  if(input.status==='ended')return resetTimer({...input,order});

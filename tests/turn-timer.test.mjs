@@ -154,3 +154,19 @@ test('voice cues fire once per threshold, skip cues not shorter than the limit a
  const s=setLimit(base(),T(0),{mode:'turn',minutes:1});assert.equal(limitOf(s).voice,false);const on=setLimit(s,T(0),{voice:true});assert.equal(limitOf(on).voice,true);assert.equal(setLimit(on,T(0),{voice:true}),on);
  assert.equal(limitOf(loadTimer(JSON.parse(JSON.stringify(on)))).voice,true);assert.equal(limitOf(loadTimer({...on,limit:{mode:'turn',minutes:1,over:'warn'}})).voice,undefined);assert.equal(limitOf(loadTimer({...on,limit:{...on.limit,voice:'yes'}})).mode,'none','invalid voice falls back to the default limit');
 });
+
+test('round advance: manual stays in the round, one lap moves on, passes reset, all pass still ends the round, undo and reset keep it',async()=>{
+ const {setCycle,resetTimer}=await import('../turn-timer-core.js');
+ const lap=(s,n,t=0)=>{for(let i=0;i<n;i++)s=endTurn(s,T(t+=S));return s;},rounds=s=>s.turns.map(x=>x.player+x.round).join(',');
+ let s=lap(startTurn(base(true),T(0)),4);assert.equal(s.round,1,'manual default');assert.equal(s.cycle,false);
+ const auto=setCycle(base(true),true);s=lap(startTurn(auto,T(0)),4);assert.equal(rounds(s),'a1,b1,c1,a2,b2');assert.equal(s.round,2);assert.equal(timerRecord(s,T(9*S),['a','b','c']).rounds,2);
+ s=lap(startTurn(setStarter(auto,'b'),T(0)),3);assert.equal(rounds(s),'b1,c1,a1,b2');
+ s=startTurn(setCycle(base(false),true),T(0));s=endTurn(s,T(S));s=startTurn(s,T(2*S));s=endTurn(s,T(3*S));s=startTurn(s,T(4*S));s=endTurn(s,T(5*S));assert.deepEqual([s.status,s.current,s.round],['waiting','a',2],'manual start waits in the next round');
+ s=startTurn(auto,T(0));s=endTurn(s,T(S));s=togglePass(s,T(2*S),'b');assert.equal(s.current,'c');s=endTurn(s,T(3*S));assert.deepEqual([s.current,s.round,s.passed],['a',2,[]],'pass lasts one lap');s=lap(s,1,3*S);assert.equal(s.current,'b','b who passed last lap plays again');
+ s=startTurn(auto,T(0));for(let i=0;i<3;i++)s=togglePass(s,T((i+1)*S),s.current);assert.deepEqual([s.status,s.round],['roundEnd',1],'everyone passing still ends the round');
+ s=lap(startTurn(auto,T(0)),3);s=undoTurn(s,T(4*S));assert.deepEqual([s.current,s.round],['c',1]);
+ s=startTurn(auto,T(0));s=selectPlayer(s,T(S),'c');s=endTurn(s,T(2*S));assert.deepEqual([s.current,s.round],['a',1],'b has not played yet');s=lap(s,2,2*S);assert.equal(rounds(s),'a1,c1,a1,b1,c2');
+ s=startTurn(setCycle(setAutoStart(createTimer(['a','b']),true),true),T(0));s=syncPlayers(s,T(S),['a','b','c']);s=lap(s,2,S);assert.deepEqual([s.current,s.round],['c',1],'a new player extends the lap');
+ assert.equal(resetTimer(s).cycle,true);assert.equal(syncPlayers(s,T(S),[]).cycle,true);assert.equal(loadTimer(JSON.parse(JSON.stringify(s))).cycle,true);
+ assert.equal(loadTimer({...s,cycle:'yes'}).used,false,'invalid flag starts fresh');const old={...s};delete old.cycle;assert.equal(loadTimer(old).round,s.round,'saves before the option still load');
+});

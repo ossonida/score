@@ -1,6 +1,6 @@
 // 턴 타이머 관리 전체 화면. 점수판에는 툴바 아이콘만 두고 시간·순서·설정은 모두 이 화면에서 다룬다.
 // 상태 계산은 turn-timer-core.js, 저장은 기기(localStorage). 시트가 닫혀 있으면 아이콘 표시만 갱신한다.
-import {TIMER_KEY,loadTimer,startTurn,endTurn,selectPlayer,togglePass,nextRound,pauseTimer,resumeTimer,toggleShared,undoTurn,setStarter,reorder,setAutoStart,setLimit,advanceRound,editTime,finishTimer,resetTimer,syncPlayers,timerRecord,liveTime,gameTime,turnTime,remainingTime,limitOf,limitMs,voiceCue,nextPlayer,canUndo,formatDuration} from './turn-timer-core.js?v=294';
+import {TIMER_KEY,loadTimer,startTurn,endTurn,selectPlayer,togglePass,nextRound,pauseTimer,resumeTimer,toggleShared,undoTurn,setStarter,reorder,setAutoStart,setCycle,setLimit,advanceRound,editTime,finishTimer,resetTimer,syncPlayers,timerRecord,liveTime,gameTime,turnTime,remainingTime,limitOf,limitMs,voiceCue,nextPlayer,canUndo,formatDuration} from './turn-timer-core.js?v=413';
 import {readStoredJson,writeStoredJson} from './stored-json.js?v=171';
 
 const $=id=>document.getElementById(id);
@@ -156,7 +156,8 @@ function parseDuration(text){const parts=String(text).trim().split(':').map(part
 function renderSettings(s,people){
  const body=$('turnTimerSettingsBody');body.replaceChildren();
  const auto=group('턴 종료 후 다음 플레이어');auto.append(check('자동 시작',s.autoStart,value=>apply(t=>setAutoStart(t,value)),s.status==='ended'));
- body.append(auto);renderLimit(s,body);
+ const round=group('라운드 넘기기');for(const [value,text,hint] of [[false,'직접','다음 라운드 버튼 · 모두 패스'],[true,'한 바퀴 돌면 자동','모두 한 턴씩 하면 다음 라운드']])round.append(radio('turnTimerCycle',String(value),!!s.cycle===value,text,hint,()=>apply(t=>setCycle(t,value)),s.status==='ended'));
+ body.append(auto,round);renderLimit(s,body);
  if(s.order.length){
   const passes=group('이번 라운드 패스'),locked=['shared','ended'].includes(s.status);
   for(const id of s.order){const person=people.get(id);if(person){const name=node('span'),dot=node('i','turn-timer-dot');dot.style.background=person.color||'#52c7ef';name.append(dot,person.name);passes.append(check(name,s.passed.includes(id),()=>apply((t,now)=>togglePass(t,now,id)),locked));}}

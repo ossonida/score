@@ -1345,7 +1345,6 @@ function dictionary(){return /*<dict>*/{
 "BoardGameGeek 사용자명, BGG 로그인 세션(암호화 저장, 비밀번호는 저장하지 않음), BGG 컬렉션·플레이 기록, 업로드한 기록의 연결 정보":"BoardGameGeek username, BGG sign-in session (stored encrypted; the password is never stored), BGG collection and plays, and link info for uploaded records",
 "BGG 정보 가져오기, 기록 등록·업데이트, 중복 등록 방지":"Importing BGG data, logging and updating plays, preventing duplicates",
 "자동 수집(이용 분석)":"Collected automatically (usage analytics)",
-"기능 사용 이벤트, 기기·브라우저 정보, 쿠키·앱 인스턴스 식별자, IP 주소(대략적 지역 추정에 사용)":"Feature usage events, device and browser info, cookie or app instance identifiers, IP address (used to estimate approximate region)",
 "서비스 이용 통계·개선":"Usage statistics and service improvement",
 "자동 수집(보안)":"Collected automatically (security)",
 "로그인하지 않은 BGG 검색 요청의 IP 주소":"IP addresses of BGG search requests made without signing in",
@@ -1527,7 +1526,6 @@ function dictionary(){return /*<dict>*/{
 "플레이 {0}회":"{0} plays",
 "승률 {0}%{1}":"Win rate {0}%{1}",
 "성공률 {0}%{1}":"Success rate {0}%{1}",
-"1위률 {0}%{1}":"1st place rate {0}%{1}",
 "{0} · 우승":"{0} · winner",
 "{0} 게임별 통계 보기":"View game stats: {0}",
 "{0} 표지":"{0} cover",
@@ -1662,6 +1660,11 @@ function dictionary(){return /*<dict>*/{
 "음성 안내를 켰습니다":"Voice alerts on",
 "턴 종료 후 다음 플레이어":"After a turn ends, the next player",
 "자동 시작":"Starts automatically",
+"라운드 넘기기":"Advance rounds",
+"직접":"Manual",
+"다음 라운드 버튼 · 모두 패스":"Next round button · everyone passes",
+"한 바퀴 돌면 자동":"Auto after one lap",
+"모두 한 턴씩 하면 다음 라운드":"Next round once everyone has had a turn",
 "이번 라운드 패스":"Passed this round",
 "시간을 수정할 플레이어":"Player to edit",
 "시:분:초":"h:mm:ss",
@@ -1738,7 +1741,6 @@ function dictionary(){return /*<dict>*/{
 
 
 
-"{0}이 1·2등이면 카드 점수 대신 200점":"{0} gets 200 instead of card points if they finish 1-2",
 
 
 "A팀 카드 점수 5 낮추기":"Lower Team A card points by 5",
