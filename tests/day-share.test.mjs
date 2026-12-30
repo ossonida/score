@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.document={createElement:()=>({})};
-const {gameStory,dayStories}=await import('../day-share.js');
+const {gameStory,wholeCover,dayStories}=await import('../day-share.js');
 const {gameKey}=await import('../records-core.js');
 const K=name=>gameKey({name,bggId:''});
 const profile={primary:'나',aliases:[]};
@@ -196,4 +196,10 @@ test('game card lists the expansions used that day once each, and none when no e
  const raw=[scored('a','2026-10-10',10,{나:5,민:3},'카탄',{expansions:[{id:'325',name:'Catan: Seafarers'},{id:'926',name:'Catan: Cities & Knights'}]}),scored('b','2026-10-10',11,{나:4,민:6},'카탄',{expansions:[{id:'325',name:'Seafarers'}]}),scored('c','2026-10-09',11,{나:4,민:6},'카탄',{expansions:[{id:'999',name:'Old One'}]})];
  assert.deepEqual(gameStory(raw,'2026-10-10',K('카탄'),profile,{locale:'en-US'}).expansions,['Seafarers','Cities & Knights']);
  assert.deepEqual(gameStory([scored('d','2026-10-10',10,{나:5,민:3})],'2026-10-10',K('카탄'),profile,{locale:'ko-KR'}).expansions,[]);
+});
+test('game slides show the whole box cover, title included, inside the space above the text',()=>{
+ for(const [naturalWidth,naturalHeight]of [[700,1000],[900,900],[1200,500]]){
+  const [sx,sy,sw,sh,x,y,w,h]=wholeCover({src:'pic1.jpg',naturalWidth,naturalHeight},92,132,896,400);
+  assert.deepEqual([sx,sy,sw,sh],[0,0,naturalWidth,naturalHeight]);assert.ok(x>=92&&y>=132&&x+w<=988.01&&y+h<=532.01);assert.ok(Math.abs(w/h-naturalWidth/naturalHeight)<1e-9);}
+ assert.equal(Math.round(wholeCover({src:'pic5835749.jpg',naturalWidth:1000,naturalHeight:600},0,0,900,400)[2]),390,'two-sided photos keep the front face');
 });

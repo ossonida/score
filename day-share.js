@@ -1,7 +1,8 @@
 import {gameKey,winnerIds,coopKind,recordMode,scenarioAttempt,scoreSides} from './records-core.js?v=406';
 import {meIn,nameKey} from './personal-stats.js?v=406';
 import {milestones,MILESTONES} from './stats-extras.js?v=406';
-import {stackText,shareLanguage,shareCopy,localizedGameName,shareCoverUrl,loadLargeCovers,formatShareDate,recentShareData,createRecentShareImage,missionDay,maskName,fillRound,loadImage,coopOutcome,coopDaySummary} from './stats-share.js?v=406';
+import {stackText,shareLanguage,shareCopy,localizedGameName,shareCoverUrl,loadLargeCovers,formatShareDate,recentShareData,createRecentShareImage,missionDay,maskName,fillRound,roundRect,loadImage,coopOutcome,coopDaySummary} from './stats-share.js?v=406';
+import {coverCrop} from './game-artwork.js?v=312';
 import {openShareDialog,recapCopy,line,pill,cover,shade,frame,box,card} from './recap-share.js?v=406';
 
 // 최근 기록 공유 캐러셀: 1장은 그날 전체(createRecentShareImage), 2장부터 그날 한 게임마다 한 장(표지 · 오늘/통산 판 수 · 방식별 차트 · 이야기 카드).
@@ -212,14 +213,21 @@ function playersRow(ctx,story,x,y,w,head){line(ctx,'',x,y,1,{size:head,weight:80
  if(used<names.length)rows[1]+=story.lang==='ko'?` 외 ${names.length-used}명`:` +${names.length-used} more`;
  rows.forEach((text,index)=>line(ctx,text,x+32,y+84+index*38,w-64,{size:28,min:20,weight:800}));return true;}
 function storyRow(ctx,story,x,y,w,h,head=34){box(ctx,x,y,w,h);if(story.kind==='players'&&playersRow(ctx,story,x,y,w,head))return;const [,headY]=stackText(ctx,{x:x+32,y,w:story.detail?w*.62:w-64,h},[{text:story.title,size:22,min:15,weight:600,color:'#9fc8f7'},{text:story.marks?' ':story.headline,size:head,min:Math.min(head,20),weight:800,gap:16}]);if(story.marks)drawMarks(ctx,story.marks,x+32,headY,story.detail?w*.62:w-64);if(story.detail)line(ctx,story.detail,x+w-32,headY,w*.32,{size:22,min:14,weight:600,color:'#b8cde6',align:'right'});}
+// 표지는 자르지 않고 글 위쪽 칸에 통째로 넣고, 남는 자리는 같은 표지를 흐리게 깐다(ctx.filter가 없는 Safari도 되게 축소 후 확대).
+export function wholeCover(image,x,y,w,h){const [a,b]=coverCrop(image.src)||[0,1],sw=(b-a)*image.naturalWidth,sh=image.naturalHeight,scale=Math.min(w/sw,h/sh),dw=sw*scale,dh=sh*scale;return [a*image.naturalWidth,0,sw,sh,x+(w-dw)/2,y+(h-dh)/2,dw,dh];}
+function gameCover(ctx,image,x,y,w,h,textH){
+ const small=document.createElement('canvas');small.width=24;small.height=Math.round(24*h/w);const sc=small.getContext('2d');sc.imageSmoothingQuality=ctx.imageSmoothingQuality='high';cover(sc,image,'',0,0,small.width,small.height,0);
+ ctx.save();roundRect(ctx,x,y,w,h,28);ctx.clip();ctx.drawImage(small,x,y,w,h);ctx.fillStyle='rgba(4,10,20,.45)';ctx.fillRect(x,y,w,h);ctx.restore();
+ shade(ctx,x,y,w,h,28,.5);const art=wholeCover(image,x+20,y+20,w-40,h-textH-20);ctx.save();roundRect(ctx,...art.slice(4),12);ctx.clip();ctx.drawImage(image,...art);ctx.restore();
+}
 export async function createGameSlide(story,image,page,total){
  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');frame(ctx,page,total);
  // 차트·카드 높이를 먼저 정하고 남는 세로 공간은 표지가 채운다.
- const top=112,bottom=1290,chartH=!story.chart?0:story.chart.kind==='table'?96+story.chart.rows.length*56:story.chart.kind==='plays'?96+(story.chart.rows.length+(story.chart.more?1:0))*56:story.chart.kind==='missions'?missionChartH(Math.min(MISSION_ROWS,story.chart.rows.length)):Math.min(316,96+Math.min(4,story.chart.rows.length)*62),rows=story.chart?[]:story.stories.slice(0,4),rowH=150,content=story.chart?chartH+24+196:rows.length*rowH+14*(rows.length-1),coverH=Math.max(420,bottom-top-24-content);cover(ctx,image,story.name,X,top,CW,coverH,28);if(image)shade(ctx,X,top,CW,coverH,28,.5);
+ const top=112,bottom=1290,chartH=!story.chart?0:story.chart.kind==='table'?96+story.chart.rows.length*56:story.chart.kind==='plays'?96+(story.chart.rows.length+(story.chart.more?1:0))*56:story.chart.kind==='missions'?missionChartH(Math.min(MISSION_ROWS,story.chart.rows.length)):Math.min(316,96+Math.min(4,story.chart.rows.length)*62),rows=story.chart?[]:story.stories.slice(0,4),rowH=150,content=story.chart?chartH+24+196:rows.length*rowH+14*(rows.length-1),coverH=Math.max(420,bottom-top-24-content);const ex=story.expansions?.length?'+ '+story.expansions.join(' · '):'';if(image)gameCover(ctx,image,X,top,CW,coverH,ex?174:132);else cover(ctx,image,story.name,X,top,CW,coverH,28);
  // 표지 왼쪽 위 배지: NEW, 가벼운 날의 하루 이야기(연속 플레이·통산 목표).
  let badgeX=X+20;const badge=(text,opts={})=>{pill(ctx,text,badgeX,top+20,{align:'left',size:24,...opts});badgeX+=ctx.measureText(text).width+24*1.1+10;};
  if(story.isNew)badge('NEW',{fill:'#ffcf5c',color:'#1a1300'});for(const text of story.badges||[])badge(text);
- const ex=story.expansions?.length?'+ '+story.expansions.join(' · '):'';line(ctx,story.name,X+32,top+coverH-(ex?112:70),CW-64,{size:46,min:26,weight:800});if(ex)line(ctx,ex,X+32,top+coverH-68,CW-64,{size:26,min:18,weight:700,color:'#ffd479'});line(ctx,story.todayLine,X+32,top+coverH-28,CW-64,{size:24,min:18,weight:600,color:'#cfe3ff'});
+ line(ctx,story.name,X+32,top+coverH-(ex?112:70),CW-64,{size:46,min:26,weight:800});if(ex)line(ctx,ex,X+32,top+coverH-68,CW-64,{size:26,min:18,weight:700,color:'#ffd479'});line(ctx,story.todayLine,X+32,top+coverH-28,CW-64,{size:24,min:18,weight:600,color:'#cfe3ff'});
  let y=top+coverH+24;
  if(story.chart){drawChart(ctx,story.chart,X,y,CW,chartH);y+=chartH+24;const cards=story.stories.slice(0,2),h=Math.min(196,bottom-y),cw=(CW-24*(cards.length-1))/cards.length,head=36;cards.forEach((item,index)=>card(ctx,item,X+index*(cw+24),y,cw,h,head,cards.some(other=>other.detail)?3:2));}
  else{const head=34;rows.forEach((item,index)=>storyRow(ctx,item,X,y+index*(rowH+14),CW,rowH,head));}
