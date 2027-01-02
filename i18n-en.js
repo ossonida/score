@@ -615,7 +615,7 @@ function dictionary(){return /*<dict>*/{
 "비밀번호":"Password",
 "비밀번호는 로그인에만 사용하며 저장하지 않습니다.":"Your password is used only to sign in and is never stored.",
 "로그인":"Sign in",
-"게임 추가":"Add game",
+"게임 추가":"Add game","{0} 전용 기록판으로 바꿀까요? 지금 점수는 옮겨지지 않고, 점수 기록으로 돌아오면 다시 보입니다.":"Switch to the {0} board? Current scores won't carry over, but they return if you go back to score mode.",
 "검색":"Search",
 "한글 이름으로 기억":"Remember this name",
 "고쳐서 기억할 수 있어요. 다음부터 이 이름으로 검색하면 이 게임이 나옵니다.":"Edit it if you like. Searching this name finds this game next time.",

@@ -2,11 +2,12 @@ import {bggSearchQuery} from './game-catalog.js?v=309';
 import {aliasSearchName} from './game-aliases.js?v=309';
 import {decodeXmlText} from './bgg-validation.js?v=129';
 // 게임 검색 공통: 저장 창(점수판 SAVE·결과 기록 SAVE)과 게임 탭 게임 추가가 같은 검색을 쓰고, 상황별 차이는 이 표 하나로 정한다(docs/CTA-FLOWS.md 5.1.1).
-// recent: 최근 게임 'open'·'closed'·false, expansions: 확장 선택 단계, after: 게임(과 확장)을 고른 뒤 'details'(저장 2단계)·'register'(목록 등록).
+// recent: 최근 게임 'open'·'closed'·false, expansions: 확장 선택 단계, after: 게임(과 확장)을 고른 뒤 'details'(저장 2단계)·'register'(목록 등록)·'attach'(점수판에 붙이기).
 export const GAME_SEARCH_CONTEXTS={
  score:{title:'게임 검색',recent:'closed',expansions:true,after:'details'},
  scoreless:{title:'게임 검색',recent:'open',expansions:true,after:'details'},
- library:{title:'게임 추가',recent:false,expansions:false,after:'register'}
+ library:{title:'게임 추가',recent:false,expansions:false,after:'register'},
+ board:{title:'게임 추가',recent:'open',expansions:true,after:'attach'}
 };
 export const bggWebSearchUrl=query=>'https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q='+encodeURIComponent(query);
 const errors={202:'BGG가 검색을 준비 중입니다. 잠시 후 검색 버튼을 다시 눌러주세요.',401:'로그인 확인이 필요합니다. 다시 로그인한 뒤 검색해주세요.',429:'검색 요청이 많습니다. 1분 뒤 다시 검색해주세요.',502:'BGG에서 검색 결과를 받지 못했습니다. 잠시 후 다시 검색해주세요.',503:'BGG 검색 서버 설정을 확인해야 합니다. 기존 목록은 선택할 수 있습니다.'};

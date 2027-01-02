@@ -694,6 +694,7 @@ dialog#turnTimerDialog[open]{display:flex;flex-direction:column}
 .period-summary:has(>.period-summary-head.is-compact){position:relative}.period-summary-head.is-compact{position:absolute;top:14px;right:14px;padding:0;border:0}.period-summary:has(>.period-summary-head.is-compact)>.period-metrics{margin-top:0;padding-right:44px}
 /* 게임을 골라 점수 기록 중: 고른 게임을 표지와 큰 이름으로 */
 #recordingStatus:not([hidden]){display:flex;align-items:center;gap:12px;flex:1;max-width:none;padding:8px 14px 8px 8px;border:1px solid rgba(143,196,255,.5);border-radius:12px;background:linear-gradient(180deg,rgba(46,92,144,.38),rgba(46,92,144,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.06);text-align:left;white-space:normal}
+#recordingStatus.is-add:not([hidden]){padding:0;border:0;background:none;box-shadow:none}.game-add-button{width:100%;min-height:40px;border:1px dashed rgba(143,196,255,.4);border-radius:12px;background:transparent;color:#a8c9f5;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.game-add-button::before{content:'＋';margin-right:6px}
 #recordingStatus .recording-game-art{width:40px;height:50px;flex:0 0 40px;display:flex;border-radius:6px;overflow:hidden;background:#2e5c90;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 #recordingStatus .recording-game-art[hidden]{display:none}
 #recordingStatus .recording-game-art img{width:100%;height:100%;object-fit:cover}
