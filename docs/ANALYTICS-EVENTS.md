@@ -51,6 +51,7 @@
 | 승패·순위 결과 `result` | `result` |
 | 협력 성공·실패 `cooperativeResult` | `cooperative_result` |
 | 협력 공동 점수 `sharedScore` | `shared_score` |
+| 플레이 날짜 `date` | `date` |
 | 기록에서 플레이어 삭제 | `player_removed` (`player_removed`의 `context: record`와 함께 기록) |
 
 ## 기타 기능

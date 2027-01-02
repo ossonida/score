@@ -6,7 +6,13 @@ export function setRecordExpansions(play,list){
  const updated={...play};if(next.length)updated.expansions=next;else delete updated.expansions;
  if(!isPlay(updated))throw Error('사용한 확장을 확인해주세요.');return updated;
 }
+// 플레이 날짜만 바꾸고 기록 시각(createdAt)·점수·결과는 그대로 둡니다.
+export function setRecordDate(play,value){
+ const date=String(value??'').trim();if(date===play.date)return play;
+ const updated={...play,date};if(!isPlay(updated))throw Error('날짜를 확인해주세요.');return updated;
+}
 export function editRecordedPlayer(play,playerId,field,value){
+ if(field==='date')return setRecordDate(play,value);
  if(!play.players.some(p=>p.id===playerId))throw Error('플레이어를 찾을 수 없습니다.');
  if(['cooperativeResult','sharedScore'].includes(field)){
   if(play.rule!=='cooperative')throw Error('협력 기록만 수정할 수 있습니다.');

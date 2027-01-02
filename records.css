@@ -397,6 +397,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{min-width:0}main{m
 .record-item .record-title-row p{margin:0}
 .record-item .record-expansion-badge{border:0;min-height:0;margin:8px 0 2px;font-size:11px;cursor:pointer}
 .record-item .record-game-button{display:inline-flex;align-items:center;gap:6px;padding:0;min-height:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.record-item .record-date-button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;margin:-8px 0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#recordEditDialog input[type=date]{display:block;min-width:0;max-width:100%;width:100%;-webkit-appearance:none;appearance:none;color-scheme:dark}
+#recordEditDialog input[type=date][hidden]{display:none}
 .record-game-chevron{color:#8fa9c3}
 .expansion-dialog-title{display:grid;gap:4px}
 .expansion-dialog-title p{margin:0}

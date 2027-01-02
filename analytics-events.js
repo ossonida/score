@@ -15,7 +15,7 @@ const allowed={
  statistics_viewed:{entry_point:['navigation','game_library','record']},
  history_viewed:{entry_point:['navigation','statistics']},
  screen_viewed:{screen:['home','games','settings']},
- record_changed:{change_type:['name','score','result','cooperative_result','shared_score','player_removed']},
+ record_changed:{change_type:['name','score','result','cooperative_result','shared_score','date','player_removed']},
  record_deleted:{},
  pro_sheet_viewed:{reason:['period','people','share_set','share_friends','share_full','other']},
  pro_interest:{reason:['period','people','share_set','share_friends','share_full','other']},
@@ -27,7 +27,7 @@ const allowed={
 };
 const required={setup_started:['entry_point'],player_added:['entry_point','player_count'],player_removed:['context'],player_reordered:['context'],player_updated:['change_type'],game_started:['mode','player_count'],first_score_changed:['direction','input_method'],score_changed:['direction','input_method'],game_end_started:['mode'],game_ended:['mode','outcome'],first_game_saved:['mode'],statistics_viewed:['entry_point'],history_viewed:['entry_point'],screen_viewed:['screen'],record_changed:['change_type'],feature_used:['feature','action']};
 // Saved-record edit fields (records.js recordEditing.field) mapped to record_changed.change_type.
-const recordFields={name:'name',score:'score',result:'result',cooperativeResult:'cooperative_result',sharedScore:'shared_score'};
+const recordFields={name:'name',score:'score',result:'result',cooperativeResult:'cooperative_result',sharedScore:'shared_score',date:'date'};
 export const recordChangeType=field=>recordFields[field];
 export const analyticsMode=mode=>mode==='coop'?'cooperative':mode;
 
