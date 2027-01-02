@@ -1,6 +1,6 @@
 import {cloudConfigured,connectCloud} from './cloud-records.js?v=409';
 import {createAnalyticsGate,isTestEnvironment} from './analytics-policy.js?v=156';
-import {analyticsMode,analyticsUserProperties,armUntilTaskEnd,createFeatureAnalytics} from './analytics-events.js?v=416';
+import {analyticsMode,analyticsUserProperties,armUntilTaskEnd,createFeatureAnalytics} from './analytics-events.js?v=417';
 import {recordMode} from './records-core.js?v=406';
 // Keep the site's existing GA property; never pass email, email hashes or Firebase UID to GA.
 const measurementId='G-145GFM02GZ',disableKey='ga-disable-'+measurementId;

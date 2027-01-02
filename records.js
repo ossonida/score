@@ -3,7 +3,8 @@ import {recordMode,modeLabels} from './records-core.js?v=406';
 import {missionName} from './mission-names.js?v=5';
 import {readGameLibrary,removeLibraryGame,gameCollectionView,libraryDeleteBlock} from './game-library.js?v=406';
 import {enhanceGamePicker} from './game-picker.js?v=309';
-import {editRecordedPlayer,removeRecordedPlayer,setRecordExpansions} from './record-edit.js?v=416';
+import {bgStatsLinks} from './bgstats-link.js?v=417';
+import {editRecordedPlayer,removeRecordedPlayer,setRecordExpansions} from './record-edit.js?v=417';
 import {createExpansionPicker,expansionChoices,expansionLabel,lastExpansions} from './expansion-picker.js?v=406';
 import {enrichGames} from './bgg-details-client.js?v=312';
 import {renderOverview,renderStatsSample,renderGameLeaderboard,renderGameOpponents,renderPeriodOpponents,renderPersonView,renderGameExpansions,withParticle} from './overview-dashboard.js?v=414';
@@ -14,7 +15,7 @@ import {openPeopleFilter,peopleLabel} from './people-filter.js?v=389';
 import {openProSheet} from './pro-sheet.js?v=1';
 import {renderStoryStats} from './story-stats.js?v=406';
 import {recapData,createRecapSet} from './recap-share.js?v=406';
-import {readPlacePrefs,placeSuggestions} from './places.js?v=8';
+import {readPlacePrefs,placeSuggestions} from './places.js?v=417';
 import {renderGameTitle} from './personal-dashboard.js?v=406';
 import {collectionMenu,tierPicker} from './collection-menu.js?v=7';
 import {GAME_TIERS,readGameTiers,setGameTier,tierInfo} from './game-tiers.js?v=2';
@@ -38,7 +39,7 @@ import * as cloudApi from './cloud-records.js?v=409';
 import {readStoredJson,writeStoredJson} from './stored-json.js?v=171';
 import {cloudConfigured,connectCloud,login,logout,loadCloud,saveCloud,deleteCloud,idToken,loadCloudIdentity,loadCloudPro,saveCloudIdentity,rememberedUid,rememberUid,rememberedLabel,mobileDevice} from './cloud-records.js?v=409';
 import {bggSearchUrl} from './firebase-config.js?v=64';
-import {GAME_SEARCH_CONTEXTS,bggWebSearchUrl,searchBggGames,searchErrorText} from './game-search.js?v=416';
+import {GAME_SEARCH_CONTEXTS,bggWebSearchUrl,searchBggGames,searchErrorText} from './game-search.js?v=417';
 const $=id=>document.getElementById(id), api=window.ScoreCounter;
 let expansionPick=null,expansionSerial=0,expansionEditing=null,searchPage=false;
 let currentUser=null,offlineUid=null,records=[],pending=new Set(),mode='history',statsView='recent',recentDay='',recentLatest='',statsPerson=null,accountEpoch=0,searchController=null,searchSerial=0,snapshot=[],snapshotScope='',syncing=null,searchTimer=null;
@@ -400,7 +401,7 @@ function confirmMergeName(fromKey,toName){const from=mergeCandidates(statsPerson
 function fillLocationChoices(){const list=placeSuggestions(records,window.ScoreBggAccount?.state().plays||[],readPlacePrefs(key()));$('savedLocations').replaceChildren(...list.map(place=>{const option=node('option');option.value=place;return option;}));}
 function updateRecordedPlayer(playId,personId,field,value,context,expected){
  checkRecordContext(context);const original=records.find(p=>p.id===playId);if(!original)throw Error('기록을 찾을 수 없습니다.');if(expected&&expected!==original)throw Error('기록이 변경됐습니다. 다시 열어서 수정해주세요.');
- let updated=editRecordedPlayer(original,personId,field,value);if(updated===original)return updated;if(field==='name'&&meIn(original,readIdentity(key()))?.id===personId)updated={...updated,players:updated.players.map(p=>({...p,isSelf:p.id===personId}))};const old=records,oldPending=new Set(pending);records=records.map(p=>p.id===playId?updated:p);if(scopeUid())pending.add(playId);
+ let updated=editRecordedPlayer(original,personId,field,value);if(updated===original)return updated;if(field==='date'&&!original.bggPlayId){const linked=bgStatsLinks(records,window.ScoreBggAccount?.state?.().plays||[]).get(playId);if(linked)updated={...updated,bggPlayId:linked};}if(field==='name'&&meIn(original,readIdentity(key()))?.id===personId)updated={...updated,players:updated.players.map(p=>({...p,isSelf:p.id===personId}))};const old=records,oldPending=new Set(pending);records=records.map(p=>p.id===playId?updated:p);if(scopeUid())pending.add(playId);
  try{persist();}catch{records=old;pending=oldPending;throw Error('저장하지 못했습니다. 기기 저장 공간을 확인해주세요.');}
  renderHistory();updateButtons();notify(field==='date'?'플레이 날짜를 '+updated.date+'로 바꿨습니다.':'기록을 수정했습니다.');return updated;
 }

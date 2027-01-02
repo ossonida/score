@@ -27,3 +27,4 @@ test('a re-created record updates the same match uploaded under an old record ID
  assert.deepEqual([...links],[['new-1','801'],['new-2','803']],'plays of records still here or already mapped are not reused');
  const plan=await planBggExport(records.slice(0,2),{},20,'alice',links);assert.equal(plan.adopting,2);assert.equal(plan.adopt.get('new-1'),'801');
 });
+test('a pinned original is never matched to another identical record after its date changed',()=>{const plays=[{id:'800',gameId:'1',date:'2026-09-25',players:[{name:'a',score:1}]},{id:'801',gameId:'1',date:'2026-09-25',players:[{name:'a',score:1}]}],r=(id,date,more={})=>({id,date,game:{bggId:'1'},players:[{name:'a',score:1}],...more});const links=bgStatsLinks([r('bgstats:b','2026-09-25'),r('bgstats:a','2026-10-01',{bggPlayId:'800'})],plays);assert.equal(links.get('bgstats:a'),'800');assert.equal(links.get('bgstats:b'),'801');});

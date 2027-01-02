@@ -127,3 +127,14 @@ test('a recent uncertain post that BGG does not show yet is not posted again',as
  const key='post:alice:'+play.id;s.data.set(key,{status:'unknown',at:Date.now(),fingerprint:'x',bggPlayId:''});
  const r=await s.session.fetch(req('/post',{play}));assert.equal(r.status,409);assert.equal((await r.json()).code,'BGG_POST_UNCERTAIN');assert.equal(posts,0);
  s.data.set(key,{status:'unknown',at:Date.now()-2*3600000,fingerprint:'x',bggPlayId:''});const old=await s.session.fetch(req('/post',{play}));assert.equal(old.status,200);assert.equal(posts,1);});
+
+// 날짜별 BGG 플레이 목록을 흉내 낸다.
+const byDay=(days,post)=>async(url,init)=>{url=String(url);if(url.includes('/login/'))return loginResponse();if(url.includes('xmlapi2/plays'))return new Response('<plays>'+(days[new URL(url).searchParams.get('mindate')]||'')+'</plays>');return post(String(init.body));};
+const moved=async(days,post)=>{const s=setup(byDay(days,post));s.env.BGG_API_TOKEN='token';await login(s.session);return s;};
+test('a date-edited BG Stats record updates its original on the old BGG date',async()=>{let body='';const s=await moved({'2026-01-05':'<play id="700"/>'},b=>{body=b;return Response.json({playid:'700'});});
+ const r=await s.session.fetch(req('/post',{play,expectedUsername:'alice',update:true,adoptPlayId:'700',bggDate:'2026-01-05'}));assert.equal(r.status,200);assert.match(body,/playid=700/);assert.deepEqual(s.data.get('post:alice:'+play.id).dates,[play.date]);
+ const bad=await s.session.fetch(req('/post',{play,expectedUsername:'alice',update:true,bggDate:'x'}));assert.equal(bad.status,400);});
+test('a date-edited sent play is not mistaken for a deleted one when BGG rejects the login',async()=>{for(const known of ['stored','sent by app']){const s=await moved({'2026-01-05':'<play id="555"/>'},()=>Response.json({error:'You must login'}));const key='post:alice:'+play.id;s.data.set(key,{status:'sent',fingerprint:'old',bggPlayId:'555',...(known==='stored'?{dates:['2026-01-05']}:{})});
+ const r=await s.session.fetch(req('/post',{play,expectedUsername:'alice',update:true,...(known==='stored'?{}:{bggDate:'2026-01-05'})}));assert.equal(r.status,401,known);assert.equal(s.data.get(key).bggPlayId,'555');assert.ok(s.data.get(key).dates.includes('2026-01-05'));}});
+test('an unconfirmed upload found on its old date is updated instead of posted again',async()=>{let body='';const s=await moved({'2026-01-05':'<play id="600"><item objectid="'+play.game.bggId+'"/><comments>[ScoreCounter:'+play.id+']</comments></play>'},b=>{body=b;return Response.json({playid:'600'});});const key='post:alice:'+play.id;s.data.set(key,{status:'unknown',at:Date.now(),fingerprint:'old',bggPlayId:'',dates:['2026-01-05']});
+ const r=await s.session.fetch(req('/post',{play,expectedUsername:'alice'}));assert.equal(r.status,200);assert.match(body,/playid=600/);assert.equal(s.data.get(key).bggPlayId,'600');});

@@ -1,8 +1,8 @@
-import './records.js?v=416';
+import './records.js?v=417';
 import {connectCloud,cloudConfigured} from './cloud-records.js?v=409';
 import {bggLinkRequest} from './bgg-link-client.js?v=409';
 import {planBggExport,sendBggExport} from './bgg-export.js?v=101';
-import {bgStatsLinks,bgStatsDuplicates,orphanPlayLinks} from './bgstats-link.js?v=5';
+import {bgStatsLinks,bgStatsDuplicates,orphanPlayLinks} from './bgstats-link.js?v=417';
 const $=id=>document.getElementById(id),api=window.ScoreRecords;
 let user=null,epoch=0,busy=false,state={ready:false,connected:false,uploads:{}};const posting=new Set();
 const snapshot=()=>({...state,uploads:{...(state.uploads||{})}});
@@ -26,7 +26,7 @@ $('bggLinkLogout').onclick=async()=>{if(!user||busy)return;const owner=user.uid,
 async function postPlay(play,context){
  if(!user||!state.connected)throw Error('설정에서 BGG에 먼저 로그인해주세요.');const owner=user.uid,version=epoch,key=owner+':'+play.id,expectedUsername=state.username;if(posting.has(key))return;
  const now=api.scope();if(now.key!==context.key||now.epoch!==context.epoch)throw Error('계정이 변경됐습니다. 다시 선택해주세요.');
- posting.add(key);notify();try{let result;try{const mapped=Boolean(state.uploads?.[play.id]?.bggPlayId),adoptPlayId=mapped?'':adoptPlays.get(play.id)||'';result=await bggLinkRequest('link-post',{uid:owner,body:{play,expectedUsername,update:mapped||Boolean(adoptPlayId),...(adoptPlayId?{adoptPlayId}:{}),...(mapped&&verifyPlays.has(play.id)?{verify:true}:{})}});}catch(error){if(error.code!=='BGG_PLAY_GONE')throw error;
+ posting.add(key);notify();try{let result;try{const mapped=Boolean(state.uploads?.[play.id]?.bggPlayId),plays=window.ScoreBggAccount?.state().plays||[],adoptPlayId=mapped?'':adoptPlays.get(play.id)||bgStatsLinks(api.bggRecords(),plays).get(play.id)||'',bggId=String(mapped?state.uploads[play.id].bggPlayId:adoptPlayId),bggDate=bggId&&plays.find(p=>String(p?.id)===bggId)?.date;result=await bggLinkRequest('link-post',{uid:owner,body:{play,expectedUsername,update:mapped||Boolean(adoptPlayId),...(adoptPlayId?{adoptPlayId}:{}),...(bggDate?{bggDate}:{}),...(mapped&&verifyPlays.has(play.id)?{verify:true}:{})}});}catch(error){if(error.code!=='BGG_PLAY_GONE')throw error;
   // BGG에서 지워진 플레이를 업데이트하려던 경우: 연결을 비우고 새 플레이로 한 번 다시 올린다.
   const next={...state.uploads};delete next[play.id];state.uploads=next;result=await bggLinkRequest('link-post',{uid:owner,body:{play,expectedUsername,update:false}});}if(version!==epoch)return;state.uploads={...state.uploads,[play.id]:result};notify();return result;}catch(error){if(version===epoch&&error.code==='BGG_POST_UNCERTAIN'){state.uploads={...state.uploads,[play.id]:{...state.uploads?.[play.id],status:'unknown'}};notify();}if(version===epoch&&['BGG_LOGIN_REQUIRED','BGG_ACCOUNT_CHANGED'].includes(error.code)){state.connected=false;render();notify();}throw error;}finally{posting.delete(key);if(version===epoch)notify();}
 }
